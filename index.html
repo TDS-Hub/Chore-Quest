@@ -2,92 +2,113 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Chore Quest</title>
 <style>
-  body{margin:0;background:#0d0d1a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
-  h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:20px 0}
-  button{font-size:18px;border:2px solid;border-radius:14px;padding:14px;margin:8px;background:#151530;color:#fff;width:85%;max-width:400px}
-  .kid0{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff}
-  .kid1{border-color:#ff2bd6;box-shadow:0 0 10px #ff2bd6}
-  .parent{border-color:#ffe600;box-shadow:0 0 10px #ffe600}
-  .bar{width:85%;max-width:400px;height:22px;margin:6px auto;background:#222;border-radius:11px;overflow:hidden}
-  .fill{height:100%;background:linear-gradient(90deg,#39ff14,#00e5ff)}
-  .card{background:#151530;border-radius:14px;padding:12px;margin:10px auto;width:85%;max-width:400px}
-  .small{font-size:14px;color:#aaa}
-  .ok{border-color:#39ff14}.no{border-color:#ff3b3b}
-  .row button{width:40%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d0d1a;color:#fff;font-family:system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;text-align:center}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{background:none;border:none;color:#aaa;font-size:34px;padding:0 10px}
+.name{font-size:24px;font-weight:700;flex:1}
+.pts{font-size:22px;font-weight:700;color:#39ff14}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.goal{background:#151530;border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.goal .icon{font-size:24px}
+.bar{height:8px;background:#222;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.fill{height:100%;background:linear-gradient(90deg,#39ff14,#00e5ff)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#151530;border:2px solid;border-radius:14px;padding:8px 4px;color:#fff;font-size:13px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tile .icon{font-size:30px}
+.tile b{font-size:13px;color:#ffe600}
+.big{display:block;width:100%;font-size:28px;font-weight:700;border:3px solid;border-radius:20px;padding:26px;margin:14px 0;background:#151530;color:#fff}
+.c0{border-color:#00e5ff;box-shadow:0 0 12px #00e5ff}
+.c1{border-color:#ff2bd6;box-shadow:0 0 12px #ff2bd6}
+.cp{border-color:#ffe600;box-shadow:0 0 12px #ffe600;font-size:18px;padding:14px}
+.wait{text-align:center;color:#aaa;font-size:14px;margin:12px 0}
+.item{display:flex;align-items:center;gap:8px;background:#151530;border-radius:12px;padding:10px;margin:8px 0}
+.item span{flex:1}
+.yes,.no{border:none;border-radius:10px;font-size:20px;padding:8px 14px}
+.yes{background:#39ff14}.no{background:#ff3b3b}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#39ff14;color:#000;font-weight:700;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="toast" class="toast"></div>
 <script>
 const KIDS = ["Kai", "Lexi"];
 const CHORES = [
-  ["🧽 Washing the dishes",20],["🍽️ Drying the dishes",20],["🧹 Hoovering the house",20],
-  ["📚 Doing homework",15],["🧺 Washing the clothes",10],["👕 Hanging up the clothes",10],
-  ["💬 Kind words to each other",10],["🤝 Helping each other",10],["🛏️ Making the bed",5],
-  ["👚 Putting away own clothes",5],["🧦 Putting away others' clothes",5]
+  ["🧽","Wash dishes",20],["🍽️","Dry dishes",20],["🧹","Hoover",20],
+  ["📚","Homework",15],["🧺","Wash clothes",10],["👕","Hang clothes",10],
+  ["💬","Kind words",10],["🤝","Help out",10],["🛏️","Make bed",5],
+  ["👚","Tidy my clothes",5],["🧦","Tidy others' clothes",5]
 ];
-const LEVEL = 500;
-const GOALS = [["💷 £1",500],["🍕 £5 takeaway",1500],["🎬 £10 cinema",3000]];
-function goals(p){
-  return GOALS.map(g=>{
-    const pct = Math.min(p/g[1]*100,100);
-    const left = Math.max(g[1]-p,0);
-    return `<p class="small">${g[0]} · ${left ? left+" points to go" : "Ready! 🎉"}</p>
-    <div class="bar"><div class="fill" style="width:${pct}%"></div></div>`;
-  }).join("");
-}
-let data = JSON.parse(localStorage.getItem("choreQuest") || '{"points":[0,0],"pending":[]}');
-function save(){ localStorage.setItem("choreQuest", JSON.stringify(data)); }
+const GOALS = [["💷","£1",500],["🍕","Takeaway",1500],["🎬","Cinema",3000]];
+let data = {points:[0,0],pending:[]};
+try { data = JSON.parse(localStorage.getItem("choreQuest")) || data; } catch(e) {}
+function save(){ try { localStorage.setItem("choreQuest", JSON.stringify(data)); } catch(e) {} }
 const app = document.getElementById("app");
 
-function bar(k){
-  const p = data.points[k];
-  const pct = (p % LEVEL) / LEVEL * 100;
-  return `<p>Level ${Math.floor(p/LEVEL)} · ${p} points</p>
-    ${goals(p)}`;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1500);
+}
+
+function goals(p){
+  return `<div class="goals">` + GOALS.map(g=>{
+    const pct = Math.min(p/g[2]*100, 100), left = Math.max(g[2]-p, 0);
+    return `<div class="goal"><div class="icon">${g[0]}</div>${g[1]}
+      <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+      ${left ? left + " to go" : "Ready! 🎉"}</div>`;
+  }).join("") + `</div>`;
 }
 
 function home(){
+  const w = data.pending.length;
   app.innerHTML = `<h1>CHORE QUEST</h1>` +
-    KIDS.map((n,k)=>`<button class="kid${k}" onclick="kid(${k})">${n}</button>`).join("") +
-    `<button class="parent" onclick="parent()">Parent</button>`;
+    KIDS.map((n,k)=>`<button class="big c${k}" onclick="kid(${k})">${n}<br><small style="font-size:16px">⭐ ${data.points[k]} points</small></button>`).join("") +
+    `<button class="big cp" onclick="showParent()">Parent${w ? " (" + w + " waiting)" : ""}</button>`;
 }
 
 function kid(k){
-  const mine = data.pending.filter(x=>x.kid===k).length;
-  app.innerHTML = `<h1>${KIDS[k]}</h1>${bar(k)}
-    <p class="small">${mine} chore(s) waiting for approval</p>` +
-    CHORES.map((c,i)=>`<button class="kid${k}" onclick="logChore(${k},${i})">${c[0]} · ${c[1]}</button>`).join("") +
-    `<button onclick="home()">Back</button>`;
+  const waiting = data.pending.filter(x=>x.kid===k).length;
+  app.innerHTML = `<div class="top"><button class="back" onclick="home()">‹</button>
+    <div class="name">${KIDS[k]}</div><div class="pts">⭐ ${data.points[k]}</div></div>` +
+    goals(data.points[k]) +
+    `<div class="grid">` + CHORES.map((c,i)=>`<button class="tile c${k}" onclick="logChore(${k},${i})">
+      <span class="icon">${c[0]}</span>${c[1]}<b>+${c[2]}</b></button>`).join("") + `</div>` +
+    `<div class="wait">${waiting} waiting for approval</div>`;
 }
 
 function logChore(k,i){
   data.pending.push({kid:k, chore:i, time:Date.now()});
   save();
-  alert("Logged! Waiting for approval.");
+  toast("Sent for approval! ✅");
   kid(k);
 }
 
-function parent(){
-  let html = `<h1>PARENT</h1>` + KIDS.map((n,k)=>`<div class="card"><b>${n}</b>${bar(k)}</div>`).join("");
-  html += data.pending.length ? "<h2>Waiting for approval</h2>" : "<p>Nothing waiting.</p>";
+function showParent(){
+  let h = `<div class="top"><button class="back" onclick="home()">‹</button><div class="name">Parent</div></div>`;
+  h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>⭐ ${data.points[k]}</b></div>`).join("");
+  h += data.pending.length ? `<div class="wait">Waiting for approval</div>` : `<div class="wait">Nothing waiting 🎉</div>`;
   data.pending.forEach((x,j)=>{
     const c = CHORES[x.chore];
-    html += `<div class="card">${KIDS[x.kid]}: ${c[0]} (${c[1]})
-      <div class="row"><button class="ok" onclick="decide(${j},true)">Approve</button>
-      <button class="no" onclick="decide(${j},false)">Reject</button></div></div>`;
+    h += `<div class="item"><span>${KIDS[x.kid]}: ${c[0]} ${c[1]} (+${c[2]})</span>
+      <button class="yes" onclick="decide(${j},true)">✓</button>
+      <button class="no" onclick="decide(${j},false)">✗</button></div>`;
   });
-  app.innerHTML = html + `<button onclick="home()">Back</button>`;
+  app.innerHTML = h;
 }
 
 function decide(j,yes){
   const x = data.pending.splice(j,1)[0];
-  if(yes) data.points[x.kid] += CHORES[x.chore][1];
+  if(yes) data.points[x.kid] += CHORES[x.chore][2];
   save();
-  parent();
+  showParent();
 }
 
 home();
