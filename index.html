@@ -111,6 +111,11 @@ h2 small{letter-spacing:0;text-transform:none;font-size:13px}
 .mc.used{opacity:.55;border-color:var(--line)}
 .mc.used .go{background:var(--panel2);color:var(--dim)}
 .mc.used .go.ok{color:var(--green)}
+.mcw{position:relative;display:flex}
+.mcw .mc{width:100%}
+.mcw .again{position:absolute;left:11px;right:11px;bottom:11px;border:none;border-radius:11px;padding:10px 4px;
+  font-weight:900;font-size:15px;color:#000;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.mcw .mc.used:has(+ .again) .go{visibility:hidden}
 .freq{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;color:var(--dim);background:var(--panel2);padding:2px 7px;border-radius:999px}
 .reset{display:block;width:100%;margin:16px 0 0;background:none;border:2px dashed #555;border-radius:14px;color:var(--dim);font-size:16px;padding:13px}
 
@@ -332,6 +337,7 @@ function migrate(d){
   d.days    = pair(d.days, []);
   d.bonus   = pair(d.bonus, "");
   d.reset   = pair(d.reset, 0);
+  d.again   = pair(d.again, {}).map(o => o && typeof o === "object" && !Array.isArray(o) ? o : {});
   // Old versions stored rewards as [£1 count, takeaways, cinema trips]
   if(Array.isArray(d.rewards) && Array.isArray(d.rewards[0]))
     d.rewards = d.rewards.map(r => ({cash:r[0]||0, takeaway:r[1]||0, cinema:r[2]||0}));
@@ -414,7 +420,7 @@ function status(k, c){
     if(data.once[k].includes(c.id)) return "done";
     return data.pending.some(mine) ? "waiting" : "";
   }
-  const from = Math.max(since(c.freq), data.reset[k] || 0);
+  const from = Math.max(since(c.freq), data.reset[k] || 0, data.again[k][c.id] || 0);
   const match = x => mine(x) && x.time >= from;
   if(data.pending.some(match)) return "waiting";
   if(data.done.some(match)) return "done";
@@ -656,10 +662,12 @@ function missionCard(k, c){
   const when = c.freq === "week" ? "this week" : c.freq === "once" ? "" : "today";
   const go2 = st === "waiting" ? `<div class="go">⏳ Waiting for HQ</div>`
             : st === "done" ? `<div class="go ok">✓ Done ${when}</div>` : `<div class="go">I did it!</div>`;
-  return `<button class="mc ${c.diff}${st ? " used" : ""}" style="--dc:${d.col}" ${st ? "disabled" : ""} onclick="logMission(${k},'${c.id}')">
+  const again = st === "done" && c.freq !== "once"
+    ? `<button class="again" onclick="againMission(${k},'${c.id}')">🔄 Do it again</button>` : "";
+  return `<div class="mcw"><button class="mc ${c.diff}${st ? " used" : ""}" style="--dc:${d.col}" ${st ? "disabled" : ""} onclick="logMission(${k},'${c.id}')">
     ${c.freq !== "day" ? `<span class="freq">${c.freq === "week" ? "Weekly" : "One-off"}</span>` : ""}
     <span class="dt">${d.label}</span><span class="mi">${c.icon}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>
-    <span class="rw"><i>+${c.xp} XP</i> · <em>+${c.pts} ⭐</em></span>${go2}</button>`;
+    <span class="rw"><i>+${c.xp} XP</i> · <em>+${c.pts} ⭐</em></span>${go2}</button>${again}</div>`;
 }
 function kidMissions(k){
   const order = {"":0, waiting:1, done:2};
@@ -741,6 +749,11 @@ function logMission(k, id){
   confetti(30); chime("small");
   toast(`${c.icon} Mission sent to HQ! ⏳`);
   render();
+}
+function againMission(k, id){
+  const c = data.chores.find(x => x.id === id);
+  if(!c || status(k, c) !== "done") return;
+  data.again[k][id] = Date.now(); save(); render(); toast(`${c.icon} Ready to go again! 💪`);
 }
 function resetTiles(k){
   if(!confirm(`Clear ${kidName(k)}'s ticked missions so they can do more? Points and XP stay the same.`)) return;
