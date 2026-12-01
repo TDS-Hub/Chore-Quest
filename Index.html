@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chore Quest</title>
+<style>
+  body{margin:0;background:#0d0d1a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+  h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:20px 0}
+  button{font-size:18px;border:2px solid;border-radius:14px;padding:14px;margin:8px;background:#151530;color:#fff;width:85%;max-width:400px}
+  .kid0{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff}
+  .kid1{border-color:#ff2bd6;box-shadow:0 0 10px #ff2bd6}
+  .parent{border-color:#ffe600;box-shadow:0 0 10px #ffe600}
+  .bar{width:85%;max-width:400px;height:22px;margin:6px auto;background:#222;border-radius:11px;overflow:hidden}
+  .fill{height:100%;background:linear-gradient(90deg,#39ff14,#00e5ff)}
+  .card{background:#151530;border-radius:14px;padding:12px;margin:10px auto;width:85%;max-width:400px}
+  .small{font-size:14px;color:#aaa}
+  .ok{border-color:#39ff14}.no{border-color:#ff3b3b}
+  .row button{width:40%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KIDS = ["Son", "Daughter"];
+const CHORES = [
+  ["Washing the dishes",20],["Drying the dishes",20],["Hoovering the house",20],
+  ["Doing homework",15],["Washing the clothes",10],["Hanging up the clothes",10],
+  ["Kind words to each other",10],["Helping each other",10],["Making the bed",5],
+  ["Putting away own clothes",5],["Putting away others' clothes",5]
+];
+const LEVEL = 500;
+let data = JSON.parse(localStorage.getItem("choreQuest") || '{"points":[0,0],"pending":[]}');
+function save(){ localStorage.setItem("choreQuest", JSON.stringify(data)); }
+const app = document.getElementById("app");
+
+function bar(k){
+  const p = data.points[k];
+  const pct = (p % LEVEL) / LEVEL * 100;
+  return `<p>Level ${Math.floor(p/LEVEL)} · ${p} points</p>
+    <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+    <p class="small">${LEVEL - p % LEVEL} points to the next £1</p>`;
+}
+
+function home(){
+  app.innerHTML = `<h1>CHORE QUEST</h1>` +
+    KIDS.map((n,k)=>`<button class="kid${k}" onclick="kid(${k})">${n}</button>`).join("") +
+    `<button class="parent" onclick="parent()">Parent</button>`;
+}
+
+function kid(k){
+  const mine = data.pending.filter(x=>x.kid===k).length;
+  app.innerHTML = `<h1>${KIDS[k]}</h1>${bar(k)}
+    <p class="small">${mine} chore(s) waiting for approval</p>` +
+    CHORES.map((c,i)=>`<button class="kid${k}" onclick="logChore(${k},${i})">${c[0]} · ${c[1]}</button>`).join("") +
+    `<button onclick="home()">Back</button>`;
+}
+
+function logChore(k,i){
+  data.pending.push({kid:k, chore:i, time:Date.now()});
+  save();
+  alert("Logged! Waiting for approval.");
+  kid(k);
+}
+
+function parent(){
+  let html = `<h1>PARENT</h1>` + KIDS.map((n,k)=>`<div class="card"><b>${n}</b>${bar(k)}</div>`).join("");
+  html += data.pending.length ? "<h2>Waiting for approval</h2>" : "<p>Nothing waiting.</p>";
+  data.pending.forEach((x,j)=>{
+    const c = CHORES[x.chore];
+    html += `<div class="card">${KIDS[x.kid]}: ${c[0]} (${c[1]})
+      <div class="row"><button class="ok" onclick="decide(${j},true)">Approve</button>
+      <button class="no" onclick="decide(${j},false)">Reject</button></div></div>`;
+  });
+  app.innerHTML = html + `<button onclick="home()">Back</button>`;
+}
+
+function decide(j,yes){
+  const x = data.pending.splice(j,1)[0];
+  if(yes) data.points[x.kid] += CHORES[x.chore][1];
+  save();
+  parent();
+}
+
+home();
+</script>
+</body>
+</html>
