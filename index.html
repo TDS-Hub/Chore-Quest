@@ -30,6 +30,15 @@ const CHORES = [
   ["👚 Putting away own clothes",5],["🧦 Putting away others' clothes",5]
 ];
 const LEVEL = 500;
+const GOALS = [["💷 £1",500],["🍕 £5 takeaway",1500],["🎬 £10 cinema",3000]];
+function goals(p){
+  return GOALS.map(g=>{
+    const pct = Math.min(p/g[1]*100,100);
+    const left = Math.max(g[1]-p,0);
+    return `<p class="small">${g[0]} · ${left ? left+" points to go" : "Ready! 🎉"}</p>
+    <div class="bar"><div class="fill" style="width:${pct}%"></div></div>`;
+  }).join("");
+}
 let data = JSON.parse(localStorage.getItem("choreQuest") || '{"points":[0,0],"pending":[]}');
 function save(){ localStorage.setItem("choreQuest", JSON.stringify(data)); }
 const app = document.getElementById("app");
@@ -38,8 +47,7 @@ function bar(k){
   const p = data.points[k];
   const pct = (p % LEVEL) / LEVEL * 100;
   return `<p>Level ${Math.floor(p/LEVEL)} · ${p} points</p>
-    <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-    <p class="small">${LEVEL - p % LEVEL} points to the next £1</p>`;
+    ${goals(p)}`;
 }
 
 function home(){
