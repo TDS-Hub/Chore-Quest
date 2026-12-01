@@ -41,6 +41,7 @@ h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;t
 .give{display:flex;gap:6px;margin:-2px 0 12px}
 .give button{flex:1;background:#151530;color:#fff;border:2px solid #ffe600;border-radius:10px;padding:8px 2px;font-size:13px}
 .give button:disabled{opacity:.3;border-color:#444}
+.reset{display:block;width:100%;margin:12px 0 0;background:none;border:2px dashed #555;border-radius:14px;color:#aaa;font-size:16px;padding:12px}
 .cf{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -72,7 +73,8 @@ data.pending = (data.pending || []).filter(x => typeof x.chore === "string");
 data.days = data.days || [[],[]];
 data.seen = data.seen || [0,0];
 data.bonus = data.bonus || ["",""];
-data.rewards = data.rewards || [[0,0,0],[0,0,0]]; // £1 payouts, takeaways, cinema trips
+data.rewards = data.rewards || [[0,0,0],[0,0,0]];
+data.reset = data.reset || [0,0]; // when each child last tapped "Do more chores" // £1 payouts, takeaways, cinema trips
 function save(){ try { localStorage.setItem("choreQuest", JSON.stringify(data)); } catch(e) {} }
 const app = document.getElementById("app");
 const chore = id => CHORES.find(c => c[0] === id);
@@ -84,7 +86,7 @@ function since(limit){
   return d.getTime();
 }
 function status(k, c){
-  const s = since(c[4]);
+  const s = Math.max(since(c[4]), data.reset[k] || 0);
   const match = x => x.kid === k && x.chore === c[0] && x.time >= s;
   if(data.pending.some(match)) return "waiting";
   if(data.done.some(match)) return "done";
@@ -179,6 +181,7 @@ function kid(k){
       return `<button class="tile c${k}${st ? " used" : ""}" ${st ? "disabled" : ""} onclick="logChore(${k},'${c[0]}')">
         <span class="icon">${c[1]}</span>${c[2]}<b>${label}</b>${st ? "" : note}</button>`;
     }).join("") + `</div>`;
+  app.innerHTML += `<button class="reset" onclick="resetTiles(${k})">🔄 Do more chores</button>`;
   if(fresh.length){
     const gained = fresh.reduce((a,x) => a + (x.earned || 0), 0);
     data.seen[k] = Date.now();
@@ -186,6 +189,14 @@ function kid(k){
     toast(`+${gained} points approved! 🎉`);
     celebrate(crossed(p - gained, p));
   }
+}
+
+function resetTiles(k){
+  if(!confirm(`Clear ${KIDS[k]}'s ticked chores so they can do more? Points stay the same.`)) return;
+  data.reset[k] = Date.now();
+  save();
+  kid(k);
+  toast("Ready for more! 💪");
 }
 
 function logChore(k, id){
