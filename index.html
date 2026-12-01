@@ -7,17 +7,19 @@
 <title>Chore Quest</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0d0d1a;color:#fff;font-family:system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+body{margin:0;background:#0d0d1a;color:#fff;font-family:system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow-x:hidden}
 h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;text-align:center}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .back{background:none;border:none;color:#aaa;font-size:34px;padding:0 10px}
 .name{font-size:24px;font-weight:700;flex:1}
-.pts{font-size:22px;font-weight:700;color:#39ff14}
-.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pts{font-size:20px;font-weight:700;color:#39ff14}
+.fire{font-size:20px;font-weight:700;color:#ffb347}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .goal{background:#151530;border-radius:12px;padding:8px;text-align:center;font-size:13px}
 .goal .icon{font-size:24px}
 .bar{height:8px;background:#222;border-radius:4px;overflow:hidden;margin:6px 0 4px}
 .fill{height:100%;background:linear-gradient(90deg,#39ff14,#00e5ff)}
+.streak{text-align:center;font-size:14px;margin:0 0 10px;color:#ffb347}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{background:#151530;border:2px solid;border-radius:14px;padding:8px 4px;color:#fff;font-size:13px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tile .icon{font-size:32px}
@@ -34,8 +36,10 @@ h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;t
 .item span{flex:1}
 .yes,.no{border:none;border-radius:10px;font-size:20px;padding:8px 14px}
 .yes{background:#39ff14}.no{background:#ff3b3b}
-.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#39ff14;color:#000;font-weight:700;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#39ff14;color:#000;font-weight:700;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:10;white-space:nowrap}
 .toast.show{opacity:1}
+.cf{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -56,11 +60,15 @@ const CHORES = [
   ["others","🧦","Tidy others' clothes",5,"day"]
 ];
 const GOALS = [["💷","£1",500],["🍕","Takeaway",1500],["🎬","Cinema",3000]];
+const STREAK_BONUS = 25;
 
 let data = {points:[0,0], pending:[], done:[]};
 try { data = JSON.parse(localStorage.getItem("choreQuest")) || data; } catch(e) {}
 data.done = (data.done || []).filter(x => x.time > Date.now() - 8*864e5);
 data.pending = (data.pending || []).filter(x => typeof x.chore === "string");
+data.days = data.days || [[],[]];
+data.seen = data.seen || [0,0];
+data.bonus = data.bonus || ["",""];
 function save(){ try { localStorage.setItem("choreQuest", JSON.stringify(data)); } catch(e) {} }
 const app = document.getElementById("app");
 const chore = id => CHORES.find(c => c[0] === id);
@@ -71,7 +79,6 @@ function since(limit){
   if(limit === "week") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return d.getTime();
 }
-// "waiting", "done" or "" for this child and chore
 function status(k, c){
   const s = since(c[4]);
   const match = x => x.kid === k && x.chore === c[0] && x.time >= s;
@@ -80,10 +87,52 @@ function status(k, c){
   return "";
 }
 
+// Streaks: days in a row with at least one approved chore
+function dayKey(t){ const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function streak(k){
+  const days = new Set(data.days[k]);
+  const d = new Date(); let n = 0;
+  if(!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while(days.has(dayKey(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+// Celebrations
+let ac;
+function chime(big){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = big ? [523,659,784,1047,1319] : [659,988];
+    notes.forEach((f,i)=>{
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i*0.12;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.2, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch(e) {}
+}
+function confetti(n){
+  const colours = ["#39ff14","#00e5ff","#ff2bd6","#ffe600"];
+  for(let i = 0; i < n; i++){
+    const s = document.createElement("div");
+    s.className = "cf";
+    s.style.left = Math.random()*100 + "vw";
+    s.style.background = colours[i % 4];
+    s.style.animationDuration = (1 + Math.random()*1.5) + "s";
+    s.style.animationDelay = Math.random()*0.3 + "s";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 3000);
+  }
+}
+function celebrate(big){ confetti(big ? 120 : 40); chime(big); }
+function crossed(before, after){ return GOALS.some(g => before < g[2] && after >= g[2]); }
+
 function toast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"), 1500);
+  setTimeout(()=>t.classList.remove("show"), 2000);
 }
 
 function goals(p){
@@ -98,14 +147,20 @@ function goals(p){
 function home(){
   const w = data.pending.length;
   app.innerHTML = `<h1>CHORE QUEST</h1>` +
-    KIDS.map((n,k)=>`<button class="big c${k}" onclick="kid(${k})">${n}<br><small style="font-size:16px">⭐ ${data.points[k]} points</small></button>`).join("") +
+    KIDS.map((n,k)=>{
+      const s = streak(k);
+      return `<button class="big c${k}" onclick="kid(${k})">${n}<br><small style="font-size:16px">⭐ ${data.points[k]} points${s ? " · 🔥 " + s : ""}</small></button>`;
+    }).join("") +
     `<button class="big cp" onclick="showParent()">Parent${w ? " (" + w + " waiting)" : ""}</button>`;
 }
 
 function kid(k){
+  const p = data.points[k], s = streak(k), toNext = 7 - (s % 7);
+  const fresh = data.done.filter(x => x.kid === k && (x.approved || 0) > data.seen[k]);
   app.innerHTML = `<div class="top"><button class="back" onclick="home()">‹</button>
-    <div class="name">${KIDS[k]}</div><div class="pts">⭐ ${data.points[k]}</div></div>` +
-    goals(data.points[k]) +
+    <div class="name">${KIDS[k]}</div><div class="fire">🔥 ${s}</div><div class="pts">⭐ ${p}</div></div>` +
+    goals(p) +
+    `<div class="streak">${s ? "🔥 " + s + "-day streak! " : "Do a chore today to start a streak! "}${toNext} more day${toNext > 1 ? "s" : ""} for +${STREAK_BONUS}</div>` +
     `<div class="grid">` + CHORES.map(c=>{
       const st = status(k, c);
       const when = c[4] === "week" ? "this week" : "today";
@@ -114,6 +169,13 @@ function kid(k){
       return `<button class="tile c${k}${st ? " used" : ""}" ${st ? "disabled" : ""} onclick="logChore(${k},'${c[0]}')">
         <span class="icon">${c[1]}</span>${c[2]}<b>${label}</b>${st ? "" : note}</button>`;
     }).join("") + `</div>`;
+  if(fresh.length){
+    const gained = fresh.reduce((a,x) => a + (x.earned || 0), 0);
+    data.seen[k] = Date.now();
+    save();
+    toast(`+${gained} points approved! 🎉`);
+    celebrate(crossed(p - gained, p));
+  }
 }
 
 function logChore(k, id){
@@ -126,7 +188,7 @@ function logChore(k, id){
 
 function showParent(){
   let h = `<div class="top"><button class="back" onclick="home()">‹</button><div class="name">Parent</div></div>`;
-  h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>⭐ ${data.points[k]}</b></div>`).join("");
+  h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>🔥 ${streak(k)} · ⭐ ${data.points[k]}</b></div>`).join("");
   h += data.pending.length ? `<div class="wait">Waiting for approval</div>` : `<div class="wait">Nothing waiting 🎉</div>`;
   data.pending.forEach((x,j)=>{
     const c = chore(x.chore);
@@ -139,9 +201,22 @@ function showParent(){
 
 function decide(j, yes){
   const x = data.pending.splice(j,1)[0];
-  if(yes){ data.points[x.kid] += chore(x.chore)[3]; data.done.push(x); }
+  if(!yes){ save(); showParent(); return; }
+  const k = x.kid, before = data.points[k];
+  let earned = chore(x.chore)[3], bonus = false;
+  const day = dayKey(x.time);
+  if(!data.days[k].includes(day)){ data.days[k].push(day); data.days[k] = data.days[k].slice(-60); }
+  const s = streak(k), today = dayKey(Date.now());
+  if(s > 0 && s % 7 === 0 && data.bonus[k] !== today){
+    earned += STREAK_BONUS; data.bonus[k] = today; bonus = true;
+  }
+  data.points[k] += earned;
+  x.approved = Date.now(); x.earned = earned;
+  data.done.push(x);
   save();
   showParent();
+  toast(`${KIDS[k]} +${earned}${bonus ? " 🔥 streak bonus!" : ""}`);
+  celebrate(bonus || crossed(before, data.points[k]));
 }
 
 home();
