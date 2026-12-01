@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chore Quest: Level Up</title>
+<link rel="artifact-thumbnail" href="poster.jpg">
+<meta name="description" content="Chore Quest: Level Up turns household chores into missions. Kids earn XP, level up and save stars for real rewards; parents approve every mission.">
+<meta name="theme-color" content="#0d0d1a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful arcade cabinet — the app's own neon-on-night brand
+   IDEA: the site behaves like an arcade attract screen: reel playing, missions, level ladder, prize counter
+   PICTURE: the sizzle reel itself, big in the first screen inside a glowing cabinet bezel
+   COLOUR and TYPE: app palette #0d0d1a / #151530, neon cyan, pink, green, gold; Anton titles (stands in for the app's Arial Black), Fira Sans body
+   LAYOUT: centred title over the reel, then bands: how it works, missions grid, level ladder, reward shop, Parent HQ, play CTA */
+:root{color-scheme:dark;--bg:#0d0d1a;--panel:#151530;--panel2:#1c1c40;--line:#2b2b5e;--ink:#fff;--dim:#a9a9c8;
+ --cyan:#00e5ff;--pink:#ff2bd6;--green:#39ff14;--yellow:#ffe600;--gold:#ffd700;--orange:#ffb347;--red:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(900px 600px at 10% 0%,rgba(255,43,214,.14),transparent 70%),radial-gradient(900px 700px at 95% 20%,rgba(0,229,255,.12),transparent 70%),
+ linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+ background-size:auto,auto,64px 64px,64px 64px;background-attachment:scroll}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:1px;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px);margin-bottom:14px}
+.lede{color:var(--dim);max-width:62ch;margin:0 0 36px}
+.glowC{text-shadow:0 0 6px #fff,0 0 22px var(--cyan),0 0 60px var(--cyan)}
+.glowP{color:var(--pink);text-shadow:0 0 10px var(--pink),0 0 40px var(--pink)}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(13,13,26,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font-family:Anton;font-size:24px;text-decoration:none;line-height:1}
+.logo span{font-size:13px;letter-spacing:5px;display:block;color:var(--pink);text-shadow:0 0 8px var(--pink)}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--dim);font-weight:600;font-size:15px}
+.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:14px;font-weight:900;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.go{background:var(--green);color:#0d0d1a;box-shadow:0 0 24px rgba(57,255,20,.55)}
+.btn.go:hover{box-shadow:0 0 40px rgba(57,255,20,.9)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.35) inset}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+nav .btn{min-height:44px;padding:0 18px;font-size:15px}
+/* hero */
+.hero{text-align:center;padding-top:clamp(36px,5vw,64px)}
+.hero h1{font-size:clamp(58px,11vw,140px);line-height:.95;white-space:nowrap}
+.hero .lv{font-family:Anton;font-size:clamp(26px,4.4vw,56px);letter-spacing:.45em;margin:10px 0 0 .45em}
+.hero p{font-size:clamp(18px,2vw,22px);color:var(--dim);max-width:44ch;margin:22px auto 28px}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cab{margin:44px auto 0;max-width:1100px;padding:14px;border-radius:28px;background:linear-gradient(160deg,#1c1c40,#0f0f24);
+ border:2px solid var(--line);box-shadow:0 0 0 1px #000,0 0 60px rgba(0,229,255,.28),0 0 120px rgba(255,43,214,.16)}
+.screen{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.screen video{display:block;width:100%;height:100%;object-fit:cover}
+.snd{position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(13,13,26,.75);color:#fff;font:800 15px "Fira Sans";cursor:pointer}
+.cabfoot{display:flex;justify-content:space-between;gap:12px;padding:12px 6px 0;color:var(--dim);font-size:14px;flex-wrap:wrap}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:24px}
+.step b{display:block;font-family:Anton;font-size:44px;line-height:1;margin-bottom:12px}
+.step h3{font-size:24px;margin-bottom:6px}
+.step p{margin:0;color:var(--dim);font-size:16px}
+/* missions */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ms{display:flex;gap:14px;align-items:center;background:var(--panel2);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.ms .ic{font-size:34px;width:44px;text-align:center;flex:none}
+.ms h3{font-family:"Fira Sans";text-transform:none;font-weight:900;font-size:19px;letter-spacing:0}
+.ms .meta{font-size:14px;color:var(--dim);margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:900;padding:2px 8px;border-radius:7px;color:#0d0d1a}
+.pay{margin-left:auto;text-align:right;font-weight:900;font-size:15px;white-space:nowrap;line-height:1.35}
+.pay .x{color:var(--green)}.pay .s{color:var(--yellow)}
+.note{font-size:14px;color:var(--dim);margin-top:16px}
+/* levels */
+.ladder{position:relative;margin-top:20px}
+.track{height:22px;border-radius:20px;background:var(--panel);border:2px solid var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan),var(--pink));box-shadow:0 0 30px var(--cyan);transition:width 2.2s cubic-bezier(.2,.8,.2,1)}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:22px;text-align:center}
+.lvls div{font-family:Anton;font-size:clamp(18px,2.4vw,30px);text-transform:uppercase}
+.lvls small{display:block;font-family:"Fira Sans";font-weight:800;font-size:14px;color:var(--green)}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:24px}
+.box h3{font-size:26px;margin-bottom:8px}.box p{margin:0;color:var(--dim)}
+/* shop */
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.prize{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:28px 24px;text-align:center}
+.prize .ic{font-size:56px}
+.prize h3{font-size:30px;margin:10px 0 4px}
+.prize .cost{font-family:Anton;font-size:44px;color:var(--yellow);text-shadow:0 0 18px rgba(255,230,0,.6)}
+.prize p{margin:4px 0 0;color:var(--dim);font-size:15px}
+/* parent */
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.feat{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.feat li{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.feat b{display:block;font-size:18px}.feat span{color:var(--dim);font-size:15px}
+.hq{background:var(--panel);border:3px solid #3a2a66;border-radius:40px;padding:30px 22px;box-shadow:0 0 60px rgba(255,43,214,.3);max-width:420px;margin:0 auto;width:100%}
+.hq h3{text-align:center;font-size:36px}
+.hq .sub{text-align:center;color:var(--pink);font-family:Anton;letter-spacing:4px;margin-bottom:16px}
+.ap{display:flex;align-items:center;gap:12px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.ap div{flex:1}.ap b{display:block}.ap small{color:var(--dim)}
+.ap button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--green);background:transparent;color:var(--green);font:900 15px "Fira Sans";cursor:pointer;white-space:nowrap}
+.ap button.ok{background:var(--green);color:#0d0d1a;box-shadow:0 0 18px var(--green)}
+/* cta */
+.end{text-align:center}
+.end h2{font-size:clamp(44px,8vw,96px)}
+.end p{color:var(--dim);margin:12px auto 28px;max-width:52ch}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--dim);font-size:14px;text-align:center}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.par{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.links{display:none}nav .btn{margin-left:auto}.steps,.grid,.shop,.extra{grid-template-columns:minmax(0,1fr)}
+ .hero h1{white-space:normal}.lvls small{font-size:12px}.cab{padding:8px;border-radius:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track i{transition:none}}
+</style></head><body>
+
+<nav><div class="wrap">
+ <a class="logo glowC" href="#top">CHORE QUEST<span>LEVEL UP</span></a>
+ <div class="links"><a href="#reel">Reel</a><a href="#how">How it works</a><a href="#missions">Missions</a><a href="#levels">Levels</a><a href="#rewards">Rewards</a><a href="#parents">Parents</a></div>
+ <a class="btn go" href="https://tds-hub.github.io/Chore-Quest/">Play now</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+ <h1 class="glowC">Chore Quest</h1>
+ <div class="lv glowP">LEVEL UP</div>
+ <p>Chores become missions. Kids earn XP, climb the levels and save stars for real rewards, and parents approve every one.</p>
+ <div class="ctas"><a class="btn go" href="https://tds-hub.github.io/Chore-Quest/">Start your quest</a><a class="btn ghost" href="#how">How it works</a></div>
+ <div class="cab" id="reel">
+  <div class="screen">
+   <video id="vid" src="reel.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Chore Quest sizzle reel"></video>
+   <button class="snd" id="snd" type="button">🔊 Sound on</button>
+  </div>
+  <div class="cabfoot"><span>The 34-second sizzle reel</span><span>Free · runs in the browser on any phone</span></div>
+ </div>
+</div></header>
+
+<section class="band" id="how"><div class="wrap">
+ <h2>How the quest works</h2>
+ <p class="lede">No accounts, no passwords. Each player taps their own card on the home screen and gets straight to it.</p>
+ <div class="steps">
+  <div class="step"><b class="glowC">1</b><h3>Pick a mission</h3><p>Every chore has a name, a difficulty and a payout, from Bed Boss to Floor Fighter.</p></div>
+  <div class="step"><b style="color:var(--green);text-shadow:0 0 18px var(--green)">2</b><h3>Tap “I did it!”</h3><p>Done the job? Log it straight away. Some missions can be done again with “Do it again”.</p></div>
+  <div class="step"><b class="glowP">3</b><h3>Parent approves</h3><p>Each mission waits in Parent HQ until a grown-up checks it and approves.</p></div>
+  <div class="step"><b style="color:var(--yellow);text-shadow:0 0 18px var(--yellow)">4</b><h3>Level up & spend</h3><p>XP raises your level. Stars go into the reward shop for cash or a bigger prize.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="missions" style="background:rgba(21,21,48,.45)"><div class="wrap">
+ <h2>Nine missions to start</h2>
+ <p class="lede">Daily missions reset every day; weekly ones every week. Bigger jobs pay more.</p>
+ <div class="grid" id="mgrid"></div>
+ <p class="note">Parents can change missions, difficulty and payouts in Parent HQ.</p>
+</div></section>
+
+<section class="band" id="levels"><div class="wrap">
+ <h2>Five levels. Then legend.</h2>
+ <p class="lede">XP never runs out, so the climb keeps going. Past Legend, every extra 1,000 XP adds a star to the title.</p>
+ <div class="ladder"><div class="track"><i id="bar"></i></div>
+  <div class="lvls"><div>Rookie<small>0 XP</small></div><div>Explorer<small>100 XP</small></div><div>Adventurer<small>300 XP</small></div><div>Champion<small>700 XP</small></div><div>Legend<small>1,500 XP</small></div></div>
+ </div>
+ <div class="extra">
+  <div class="box"><h3>Unlock avatars</h3><p>New levels unlock avatars from two packs, Panda and Gamer, so every player’s card shows how far they’ve come.</p></div>
+  <div class="box"><h3>Quests and badges</h3><p>Beyond single missions there are quests to chase and badges to collect, including ones for kindness.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="rewards" style="background:rgba(21,21,48,.45)"><div class="wrap">
+ <h2>The reward shop</h2>
+ <p class="lede">Stars are the currency. Spend them as soon as you can, or hold out for something bigger — the big prizes are better value.</p>
+ <div class="shop">
+  <div class="prize"><div class="ic">💷</div><h3>£1 cash</h3><div class="cost">500 ⭐</div><p>Cash out any time</p></div>
+  <div class="prize"><div class="ic">🍕</div><h3>Takeaway night</h3><div class="cost">1,500 ⭐</div><p>A £5 treat</p></div>
+  <div class="prize"><div class="ic">🎬</div><h3>Cinema trip</h3><div class="cost">3,000 ⭐</div><p>A £10 day out</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="parents"><div class="wrap par">
+ <div>
+  <h2>Parent HQ</h2>
+  <p class="lede">The grown-up controls live behind one button on the home screen.</p>
+  <ul class="feat">
+   <li><b>Approvals</b><span>Check each finished mission before it pays out.</span></li>
+   <li><b>Missions and rewards</b><span>Set the chores, their points and how often they can be done, and stock the shop.</span></li>
+   <li><b>Challenges</b><span>Set extra goals for the players to chase.</span></li>
+   <li><b>Backup and restore</b><span>Save progress to a file and bring it back if you change phones.</span></li>
+  </ul>
+ </div>
+ <div class="hq" aria-label="Try the approvals screen">
+  <h3 class="glowC">Parent HQ</h3><div class="sub">🔒 APPROVALS</div>
+  <div class="ap"><div><b>Dish Duty</b><small>Player 1 · +20 XP</small></div><button type="button">Approve</button></div>
+  <div class="ap"><div><b>Kindness Quest</b><small>Player 2 · +10 XP</small></div><button type="button">Approve</button></div>
+  <div class="ap"><div><b>Floor Fighter</b><small>Player 2 · +30 XP</small></div><button type="button">Approve</button></div>
+  <p class="note" style="text-align:center;margin:8px 0 0">Go on, tap one. (Sample players.)</p>
+ </div>
+</div></section>
+
+<section class="band end"><div class="wrap">
+ <h2 class="glowC">Ready, player one?</h2>
+ <p>Open it on your phone and add it to your home screen. It runs full-screen like an app.</p>
+ <a class="btn go" href="https://tds-hub.github.io/Chore-Quest/">Play Chore Quest</a>
+ <p style="font-size:15px;margin-top:18px">tds-hub.github.io/Chore-Quest</p>
+</div></section>
+
+<footer>Chore Quest: Level Up · Do the chores. Level up. Get the loot.</footer>
+
+<script>
+{
+const M=[["🧽","Dish Duty","Hard","Daily",20,20],["🍽️","Towel Titan","Medium","Daily",10,20],["🧹","Floor Fighter","Epic","Weekly",30,20],
+["🧺","Wash Wizard","Medium","Weekly",10,10],["👕","Hanger Hero","Medium","Weekly",10,10],["💖","Kindness Quest","Medium","Daily",10,10],
+["🛏️","Bed Boss","Easy","Daily",5,5],["👚","Wardrobe Warrior","Easy","Daily",5,5],["🧦","Delivery Dash","Easy","Daily",5,5]];
+const C={Easy:"var(--green)",Medium:"var(--orange)",Hard:"var(--red)",Epic:"var(--pink)"};
+document.getElementById('mgrid').innerHTML=M.map(([i,n,d,f,x,s])=>`<div class="ms"><div class="ic" aria-hidden="true">${i}</div><div><h3>${n}</h3><div class="meta"><span class="tag" style="background:${C[d]}">${d.toUpperCase()}</span>${f}</div></div><div class="pay"><div class="x">${x} XP</div><div class="s">${s} ⭐</div></div></div>`).join('');
+const v=document.getElementById('vid'),b=document.getElementById('snd');
+b.addEventListener('click',()=>{v.muted=!v.muted;b.textContent=v.muted?'🔊 Sound on':'🔇 Sound off';if(!v.muted){v.play().catch(()=>{})}});
+const bar=document.getElementById('bar');
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){bar.style.width='78%';io.disconnect()}},{threshold:.4});
+io.observe(bar);
+document.querySelectorAll('.ap button').forEach(x=>x.addEventListener('click',()=>{const on=x.classList.toggle('ok');x.textContent=on?'✓ Approved':'Approve'}));
+}
+</script>
+</body></html>
