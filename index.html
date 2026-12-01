@@ -38,6 +38,9 @@ h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;t
 .yes{background:#39ff14}.no{background:#ff3b3b}
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#39ff14;color:#000;font-weight:700;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:10;white-space:nowrap}
 .toast.show{opacity:1}
+.give{display:flex;gap:6px;margin:-2px 0 12px}
+.give button{flex:1;background:#151530;color:#fff;border:2px solid #ffe600;border-radius:10px;padding:8px 2px;font-size:13px}
+.give button:disabled{opacity:.3;border-color:#444}
 .cf{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -69,6 +72,7 @@ data.pending = (data.pending || []).filter(x => typeof x.chore === "string");
 data.days = data.days || [[],[]];
 data.seen = data.seen || [0,0];
 data.bonus = data.bonus || ["",""];
+data.rewards = data.rewards || [[0,0,0],[0,0,0]]; // £1 payouts, takeaways, cinema trips
 function save(){ try { localStorage.setItem("choreQuest", JSON.stringify(data)); } catch(e) {} }
 const app = document.getElementById("app");
 const chore = id => CHORES.find(c => c[0] === id);
@@ -144,12 +148,18 @@ function goals(p){
   }).join("") + `</div>`;
 }
 
+function rewarded(k){
+  const r = data.rewards[k];
+  if(!r[0] && !r[1] && !r[2]) return "No rewards yet";
+  return `Rewarded: 💷 £${r[0]} · 🍕 ${r[1]} · 🎬 ${r[2]}`;
+}
+
 function home(){
   const w = data.pending.length;
   app.innerHTML = `<h1>CHORE QUEST</h1>` +
     KIDS.map((n,k)=>{
       const s = streak(k);
-      return `<button class="big c${k}" onclick="kid(${k})">${n}<br><small style="font-size:16px">⭐ ${data.points[k]} points${s ? " · 🔥 " + s : ""}</small></button>`;
+      return `<button class="big c${k}" onclick="kid(${k})">${n}<br><small style="font-size:16px">⭐ ${data.points[k]} points${s ? " · 🔥 " + s : ""}<br>🏆 ${rewarded(k)}</small></button>`;
     }).join("") +
     `<button class="big cp" onclick="showParent()">Parent${w ? " (" + w + " waiting)" : ""}</button>`;
 }
@@ -188,7 +198,8 @@ function logChore(k, id){
 
 function showParent(){
   let h = `<div class="top"><button class="back" onclick="home()">‹</button><div class="name">Parent</div></div>`;
-  h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>🔥 ${streak(k)} · ⭐ ${data.points[k]}</b></div>`).join("");
+  h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>🔥 ${streak(k)} · ⭐ ${data.points[k]}</b></div><div class="give">` +
+    GOALS.map((g,i)=>`<button ${data.points[k] < g[2] ? "disabled" : ""} onclick="give(${k},${i})">${g[0]} ${i ? g[1] : "Pay £1"}</button>`).join("") + `</div>`).join("");
   h += data.pending.length ? `<div class="wait">Waiting for approval</div>` : `<div class="wait">Nothing waiting 🎉</div>`;
   data.pending.forEach((x,j)=>{
     const c = chore(x.chore);
@@ -197,6 +208,18 @@ function showParent(){
       <button class="no" onclick="decide(${j},false)">✗</button></div>`;
   });
   app.innerHTML = h;
+}
+
+function give(k, i){
+  const g = GOALS[i];
+  if(data.points[k] < g[2]) return;
+  if(!confirm(`Give ${KIDS[k]} ${i ? "the " + g[1].toLowerCase() : "£1"} for ${g[2]} points?`)) return;
+  data.points[k] -= g[2];
+  data.rewards[k][i]++;
+  save();
+  showParent();
+  toast(`${KIDS[k]}: ${g[0]} reward given!`);
+  celebrate(true);
 }
 
 function decide(j, yes){
