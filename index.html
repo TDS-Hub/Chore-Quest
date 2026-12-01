@@ -4,97 +4,374 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d1a">
 <title>Chore Quest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚔️%3C/text%3E%3C/svg%3E">
 <style>
+:root{
+  --bg:#0d0d1a;--panel:#151530;--panel2:#1d1d42;--line:#2a2a55;--text:#fff;--dim:#a9a9c8;
+  --green:#39ff14;--cyan:#00e5ff;--pink:#ff2bd6;--yellow:#ffe600;--gold:#ffd700;--orange:#ffb347;--red:#ff4d6d;
+  --acc:var(--green);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0d0d1a;color:#fff;font-family:system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow-x:hidden}
-h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;text-align:center}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.back{background:none;border:none;color:#aaa;font-size:34px;padding:0 10px}
-.name{font-size:24px;font-weight:700;flex:1}
-.pts{font-size:20px;font-weight:700;color:#39ff14}
-.fire{font-size:20px;font-weight:700;color:#ffb347}
-.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.goal{background:#151530;border-radius:12px;padding:8px;text-align:center;font-size:13px}
-.goal .icon{font-size:24px}
-.bar{height:8px;background:#222;border-radius:4px;overflow:hidden;margin:6px 0 4px}
-.fill{height:100%;background:linear-gradient(90deg,#39ff14,#00e5ff)}
-.streak{text-align:center;font-size:14px;margin:0 0 10px;color:#ffb347}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{background:#151530;border:2px solid;border-radius:14px;padding:8px 4px;color:#fff;font-size:13px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.tile .icon{font-size:32px}
-.tile b{font-size:13px;color:#ffe600}
-.tile small{font-size:11px;color:#aaa}
-.tile.used{opacity:.4;box-shadow:none;border-color:#444}
-.tile.used b{color:#39ff14}
-.big{display:block;width:100%;font-size:28px;font-weight:700;border:3px solid;border-radius:20px;padding:26px;margin:14px 0;background:#151530;color:#fff}
-.c0{border-color:#00e5ff;box-shadow:0 0 12px #00e5ff}
-.c1{border-color:#ff2bd6;box-shadow:0 0 12px #ff2bd6}
-.cp{border-color:#ffe600;box-shadow:0 0 12px #ffe600;font-size:18px;padding:14px}
-.wait{text-align:center;color:#aaa;font-size:14px;margin:12px 0}
-.item{display:flex;align-items:center;gap:8px;background:#151530;border-radius:12px;padding:10px;margin:8px 0}
-.item span{flex:1}
-.yes,.no{border:none;border-radius:10px;font-size:20px;padding:8px 14px}
-.yes{background:#39ff14}.no{background:#ff3b3b}
-.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#39ff14;color:#000;font-weight:700;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:10;white-space:nowrap}
-.toast.show{opacity:1}
-.give{display:flex;gap:6px;margin:-2px 0 12px}
-.give button{flex:1;background:#151530;color:#fff;border:2px solid #ffe600;border-radius:10px;padding:8px 2px;font-size:13px}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;overflow-x:hidden;
+  padding:max(12px,env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
+body.nonav{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#app{max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+h1{color:var(--green);text-shadow:0 0 10px var(--green);margin:6px 0 14px;font-size:30px;text-align:center;letter-spacing:.06em}
+h2{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{letter-spacing:0;text-transform:none;font-size:13px}
+.k0{--acc:var(--cyan)} .k1{--acc:var(--pink)}
+
+/* Top bar */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{background:none;border:none;color:var(--dim);font-size:36px;line-height:1;padding:0 8px 4px 0}
+.top .who{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;min-width:0}
+.top .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:16px;white-space:nowrap}
+.chip.pts{color:var(--yellow)} .chip.fire{color:var(--orange)}
+
+/* Panels */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.bar{height:10px;background:#0a0a18;border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:6px;transition:width .6s}
+.fill.xp{background:linear-gradient(90deg,var(--acc),#fff)}
+.muted{color:var(--dim);font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+
+/* Home */
+.big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:3px solid var(--acc);box-shadow:0 0 14px var(--acc);border-radius:22px;padding:18px;margin:14px 0;background:var(--panel)}
+.big .av{font-size:52px;line-height:1}
+.big b{font-size:26px;display:block}
+.big small{display:block;color:var(--dim);font-size:14px;margin-top:3px}
+.big.cp{--acc:var(--yellow);justify-content:center;font-size:20px;font-weight:800;padding:16px}
+.dot{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:14px;padding:2px 9px;margin-left:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+
+/* Hero card */
+.hero{display:flex;gap:14px;align-items:center;border:2px solid var(--acc);box-shadow:0 0 16px color-mix(in srgb,var(--acc) 55%,transparent)}
+.hero .av{font-size:64px;line-height:1;background:var(--panel2);border-radius:20px;width:86px;height:86px;display:flex;align-items:center;justify-content:center;border:none;flex:none;position:relative}
+.hero .av::after{content:"✏️";position:absolute;right:-6px;bottom:-6px;font-size:18px}
+.lvl{font-weight:900;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.hero .hn{font-size:22px;font-weight:800;margin:2px 0}
+.next{font-size:13px;color:var(--dim);margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px}
+.stat.p b{color:var(--yellow)} .stat.f b{color:var(--orange)}
+
+/* Quick lists on base */
+.qrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.qrow:first-of-type{border-top:none}
+.qrow .qi{font-size:24px;width:32px;text-align:center}
+.qrow .bar{height:7px;margin:5px 0 0}
+.tick{font-size:20px}
+.peek{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.peek button{flex:none;background:var(--panel2);border:2px solid var(--dc,var(--line));border-radius:14px;padding:8px 10px;font-size:13px;min-width:84px;text-align:center}
+.peek button span{display:block;font-size:28px}
+.linkbtn{width:100%;background:none;border:2px solid var(--acc);color:var(--acc);border-radius:14px;padding:12px;font-weight:800;margin-top:10px;font-size:16px}
+.badgemini{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Mission cards */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{position:relative;background:var(--panel);border:2px solid var(--dc);border-radius:18px;padding:12px 11px 11px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:178px}
+.mc .dt{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--dc)}
+.mc .mi{font-size:36px;line-height:1.1}
+.mc h3{margin:0;font-size:17px}
+.mc p{margin:0;font-size:12.5px;color:var(--dim);line-height:1.3}
+.mc .rw{font-size:13px;font-weight:800;margin-top:auto;padding-top:4px}
+.mc .rw i{font-style:normal;color:var(--cyan)} .mc .rw em{font-style:normal;color:var(--yellow)}
+.mc .go{margin-top:6px;background:var(--dc);color:#000;border-radius:11px;padding:9px 4px;font-weight:900;text-align:center;font-size:15px}
+.mc.epic{background:linear-gradient(165deg,#3a2c08,var(--panel) 60%);box-shadow:0 0 16px #ffd70066}
+.mc.used{opacity:.55;border-color:var(--line)}
+.mc.used .go{background:var(--panel2);color:var(--dim)}
+.mc.used .go.ok{color:var(--green)}
+.freq{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;color:var(--dim);background:var(--panel2);padding:2px 7px;border-radius:999px}
+.reset{display:block;width:100%;margin:16px 0 0;background:none;border:2px dashed #555;border-radius:14px;color:var(--dim);font-size:16px;padding:13px}
+
+/* Quests */
+.qc{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.qc .qi{font-size:34px;width:44px;text-align:center}
+.qc h3{margin:0;font-size:17px}
+.qc p{margin:2px 0 0;font-size:13.5px;color:var(--dim)}
+.qc .qr{font-size:12.5px;font-weight:800;margin-top:4px}
+.qc .qr i{font-style:normal;color:var(--cyan)} .qc .qr em{font-style:normal;color:var(--yellow)}
+.qc.done{border-color:var(--green);background:linear-gradient(90deg,#0f2a12,var(--panel))}
+.qc.locked{opacity:.5;border-style:dashed}
+.qc .state{font-size:13px;font-weight:900;white-space:nowrap}
+.qc.done .state{color:var(--green)}
+
+/* Badges */
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center}
+.medal{width:78px;height:78px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--bgc);box-shadow:0 0 18px var(--glow),inset 0 -6px 0 #0004;border:3px solid #fff8;position:relative}
+.bc.locked .medal{background:#26264a;box-shadow:none;border-color:#3a3a66;filter:grayscale(1)}
+.bc.locked .medal::after{content:"🔒";position:absolute;font-size:24px;right:-4px;bottom:-4px;filter:none}
+.bc h3{margin:0;font-size:15.5px}
+.bc p{margin:4px 0 0;font-size:12.5px;color:var(--dim)}
+.bc .when{color:var(--green);font-size:12px;font-weight:700;margin-top:5px}
+
+/* Shop */
+.sc{display:flex;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;align-items:center}
+.sc.can{border-color:var(--yellow);box-shadow:0 0 12px #ffe60055}
+.sc .si{font-size:42px;width:54px;text-align:center}
+.sc h3{margin:0;font-size:17px}
+.sc p{margin:2px 0 0;font-size:13px;color:var(--dim)}
+.cost{color:var(--yellow);font-weight:900;font-size:15px}
+.redeem{background:var(--yellow);color:#000;border:none;border-radius:12px;padding:10px 12px;font-weight:900;font-size:15px;white-space:nowrap}
+.star{background:none;border:none;font-size:24px;padding:4px;opacity:.35}
+.star.on{opacity:1}
+.balance{text-align:center;padding:18px}
+.balance b{font-size:40px;color:var(--yellow);display:block;text-shadow:0 0 12px #ffe60088}
+
+/* Bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0d0d1aee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav div{display:flex;max-width:560px;width:100%}
+.nav button{flex:1;background:none;border:none;color:var(--dim);font-size:11.5px;font-weight:700;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button span{font-size:25px;line-height:1.1}
+.nav button.on{color:var(--acc)}
+.nav button.on span{filter:drop-shadow(0 0 6px var(--acc))}
+.nav .pip{position:absolute;top:2px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:var(--red)}
+
+/* Parent */
+.ptabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.ptabs button{flex:none;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;font-size:15px}
+.ptabs button.on{border-color:var(--yellow);color:var(--yellow)}
+.item{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;margin:8px 0}
+.item .grow b{display:block}
+.yes,.no{border:none;border-radius:12px;font-size:22px;width:48px;height:48px;flex:none;font-weight:900}
+.yes{background:var(--green);color:#000}.no{background:var(--red);color:#fff}
+.give{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.give button{flex:1;min-width:96px;background:var(--panel2);border:2px solid var(--yellow);border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700}
 .give button:disabled{opacity:.3;border-color:#444}
-.reset{display:block;width:100%;margin:12px 0 0;background:none;border:2px dashed #555;border-radius:14px;color:#aaa;font-size:16px;padding:12px}
-.cf{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:fall linear forwards}
+.btn{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:800;font-size:15px}
+.btn.main{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.full{width:100%;margin-top:10px}
+label{display:block;font-size:13px;color:var(--dim);font-weight:700;margin:12px 0 5px}
+input,select{width:100%;background:#0a0a18;color:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--yellow)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
+.check input{width:24px;height:24px}
+.dtag{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--dc)}
+
+/* PIN */
+.pin{text-align:center;max-width:340px;margin:0 auto}
+.pin .dots{display:flex;justify-content:center;gap:16px;margin:22px 0}
+.pin .dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--yellow)}
+.pin .dots i.f{background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.keys button{background:var(--panel);border:2px solid var(--line);border-radius:18px;font-size:28px;font-weight:800;height:68px}
+.pin .err{color:var(--red);min-height:22px;font-weight:700}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+/* Avatars */
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.avgrid button{aspect-ratio:1;background:var(--panel2);border:2px solid var(--line);border-radius:14px;font-size:30px;position:relative;padding:0}
+.avgrid button.on{border-color:var(--acc);box-shadow:0 0 10px var(--acc)}
+.avgrid button:disabled{opacity:.45;filter:grayscale(1)}
+.avgrid button small{position:absolute;bottom:1px;left:0;right:0;font-size:9px;font-weight:800;color:#fff;filter:none}
+
+/* Toast, confetti, modal */
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--green);color:#000;font-weight:800;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cf{position:fixed;top:-20px;width:9px;height:15px;border-radius:2px;z-index:40;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.ov{position:fixed;inset:0;background:#05050fd9;z-index:35;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.mcard{background:var(--panel);border:3px solid var(--mc,var(--green));box-shadow:0 0 30px var(--mc,var(--green));border-radius:26px;padding:26px 20px 20px;text-align:center;max-width:380px;width:100%;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.mcard .bi{font-size:76px;line-height:1.1;animation:spin .8s ease-out}
+@keyframes spin{from{transform:rotate(-200deg) scale(.2)}}
+.mcard h2{display:block;color:var(--mc,var(--green));font-size:24px;letter-spacing:.06em;margin:10px 0 6px;text-shadow:0 0 10px var(--mc,var(--green))}
+.mcard p{color:#ddd;margin:6px 0;font-size:17px;line-height:1.4}
+.mcard .gain{font-size:22px;font-weight:900;margin:10px 0}
+.mcard .gain i{font-style:normal;color:var(--cyan)} .mcard .gain em{font-style:normal;color:var(--yellow)}
+.mcard button{margin-top:14px;width:100%;background:var(--mc,var(--green));color:#000;border:none;border-radius:16px;padding:15px;font-size:19px;font-weight:900}
+.mcard .medal{width:110px;height:110px;font-size:60px;margin-top:4px}
+.empty{text-align:center;color:var(--dim);padding:22px 10px}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="nav"></div>
 <div id="toast" class="toast"></div>
+<div id="modal"></div>
 <script>
-const KIDS = ["Kai", "Lexi"];
-// id, picture, name, points, how often ("day" or "week")
-const CHORES = [
-  ["dishes","🧽","Wash dishes",20,"day"],
-  ["dry","🍽️","Dry dishes",20,"day"],
-  ["hoover","🧹","Hoover",20,"week"],
-  ["wash","🧺","Wash clothes",10,"week"],
-  ["hang","👕","Hang clothes",10,"week"],
-  ["kind","💖","Kindness",10,"day"],
-  ["bed","🛏️","Make bed",5,"day"],
-  ["mine","👚","Tidy my clothes",5,"day"],
-  ["others","🧦","Tidy others' clothes",5,"day"]
+"use strict";
+/* =====================================================================
+   CHORE QUEST v2 — everything is saved on this phone (localStorage).
+   Nothing is shared between devices.
+   ===================================================================== */
+const STORE = "choreQuest";
+const STREAK_BONUS = 25;           // reward points for every 7-day streak
+const QUEST_XP = 15, QUEST_PTS = 10;   // each daily quest
+const BONUS_XP = 30, BONUS_PTS = 20;   // locked bonus quest
+const WEEK_XP = 50, WEEK_PTS = 40;     // weekly challenge
+
+const DIFF = {
+  easy:   {label:"Easy",   xp:5,  col:"#39ff14"},
+  medium: {label:"Medium", xp:10, col:"#00e5ff"},
+  hard:   {label:"Hard",   xp:20, col:"#ff2bd6"},
+  epic:   {label:"Epic",   xp:30, col:"#ffd700"}
+};
+const FREQ = {day:"Every day", week:"Once a week", once:"One-off"};
+
+const LEVELS = [ // name, icon, XP needed
+  ["Rookie","🐣",0], ["Explorer","🧭",100], ["Adventurer","🗺️",300], ["Champion","🏆",700], ["Legend","👑",1500]
 ];
-const GOALS = [["💷","£1",500],["🍕","Takeaway",1500],["🎬","Cinema",3000]];
-const STREAK_BONUS = 25;
+const AVATARS = [ // avatar, level that unlocks it
+  ["🦊",1],["🐱",1],["🐶",1],["🐼",1],["🐸",1],["🤖",1],
+  ["🦁",2],["🐯",2],["🦉",2],
+  ["🦄",3],["🦈",3],["🐙",3],
+  ["🥷",4],["🧙",4],["🦸",4],
+  ["🐉",5],["🚀",5],["👽",5]
+];
 
-let data = {points:[0,0], pending:[], done:[]};
-try { data = JSON.parse(localStorage.getItem("choreQuest")) || data; } catch(e) {}
-data.done = (data.done || []).filter(x => x.time > Date.now() - 8*864e5);
-data.pending = (data.pending || []).filter(x => typeof x.chore === "string");
-data.days = data.days || [[],[]];
-data.seen = data.seen || [0,0];
-data.bonus = data.bonus || ["",""];
-data.rewards = data.rewards || [[0,0,0],[0,0,0]];
-data.reset = data.reset || [0,0]; // when each child last tapped "Do more chores" // £1 payouts, takeaways, cinema trips
-function save(){ try { localStorage.setItem("choreQuest", JSON.stringify(data)); } catch(e) {} }
-const app = document.getElementById("app");
-const chore = id => CHORES.find(c => c[0] === id);
+const DEFAULT_CHORES = [
+  {id:"dishes", icon:"🧽", name:"Dish Duty",        desc:"Wash the dishes till they sparkle",     diff:"hard",   xp:20, pts:20, freq:"day"},
+  {id:"dry",    icon:"🍽️", name:"Towel Titan",      desc:"Dry the dishes and put them away",      diff:"medium", xp:10, pts:20, freq:"day"},
+  {id:"hoover", icon:"🧹", name:"Floor Fighter",    desc:"Hoover the house",                      diff:"epic",   xp:30, pts:20, freq:"week"},
+  {id:"wash",   icon:"🧺", name:"Wash Wizard",      desc:"Put a load of washing on",              diff:"medium", xp:10, pts:10, freq:"week"},
+  {id:"hang",   icon:"👕", name:"Hanger Hero",      desc:"Hang up the clean clothes",             diff:"medium", xp:10, pts:10, freq:"week"},
+  {id:"kind",   icon:"💖", name:"Kindness Quest",   desc:"Say kind words or help someone at home",diff:"medium", xp:10, pts:10, freq:"day", kind:true},
+  {id:"bed",    icon:"🛏️", name:"Bed Boss",         desc:"Make your bed",                         diff:"easy",   xp:5,  pts:5,  freq:"day"},
+  {id:"mine",   icon:"👚", name:"Wardrobe Warrior", desc:"Put your clean clothes away",           diff:"easy",   xp:5,  pts:5,  freq:"day"},
+  {id:"others", icon:"🧦", name:"Delivery Dash",    desc:"Put away other people's clothes",       diff:"easy",   xp:5,  pts:5,  freq:"day"}
+];
+const DEFAULT_SHOP = [
+  {id:"cash",     icon:"💷", name:"£1 cash",       desc:"Swap your points for a real pound", cost:500},
+  {id:"takeaway", icon:"🍕", name:"Takeaway night", desc:"A £5 takeaway treat",              cost:1500},
+  {id:"cinema",   icon:"🎬", name:"Cinema trip",    desc:"A £10 trip to the cinema",         cost:3000}
+];
 
-// Start of today, or start of this week (Monday)
-function since(limit){
-  const d = new Date(); d.setHours(0,0,0,0);
-  if(limit === "week") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.getTime();
-}
-function status(k, c){
-  const s = Math.max(since(c[4]), data.reset[k] || 0);
-  const match = x => x.kid === k && x.chore === c[0] && x.time >= s;
-  if(data.pending.some(match)) return "waiting";
-  if(data.done.some(match)) return "done";
-  return "";
-}
+const DAILY_POOL = [
+  {id:"any3",    icon:"⚡", name:"Triple Threat", desc:"Complete any 3 missions",         target:3,  count:l=>l.length},
+  {id:"morning", icon:"🌅", name:"Early Riser",   desc:"Complete a mission before 12pm",  target:1,  count:l=>l.filter(x=>new Date(x.time).getHours()<12).length},
+  {id:"kind",    icon:"💖", name:"Helping Heart", desc:"Complete a Kindness mission",     target:1,  count:l=>l.filter(x=>info(x).kind).length, needsKind:true},
+  {id:"big",     icon:"💪", name:"Go Big",        desc:"Complete a Hard or Epic mission", target:1,  count:l=>l.filter(x=>["hard","epic"].includes(info(x).diff)).length},
+  {id:"mix",     icon:"🎲", name:"Mix It Up",     desc:"Complete 2 different missions",   target:2,  count:l=>new Set(l.map(x=>x.chore)).size},
+  {id:"xp30",    icon:"🎯", name:"XP Hunter",     desc:"Earn 30 XP from missions",        target:30, count:l=>l.reduce((a,x)=>a+(info(x).xp||0),0)}
+];
+const BONUS_QUEST = {id:"bonus", icon:"🌟", name:"Super Day", desc:"Complete 5 missions today", target:5, count:l=>l.length};
+const WEEKLY_POOL = [
+  {id:"w15",   icon:"🚀", name:"Mega Week",     desc:"Complete 15 missions this week",            target:15, count:l=>l.length},
+  {id:"wtype", icon:"🧭", name:"Explorer Week", desc:"Complete 5 different missions this week",   target:5,  count:l=>new Set(l.map(x=>x.chore)).size},
+  {id:"wdays", icon:"📅", name:"Steady Hero",   desc:"Do a mission on 5 different days this week",target:5,  count:l=>new Set(l.map(x=>dayKey(x.time))).size}
+];
 
-// Streaks: days in a row with at least one approved chore
+const BADGES = [
+  {id:"first",   icon:"👣", name:"First Steps",    desc:"Complete your first mission",               bg:"linear-gradient(135deg,#39ff14,#0a8f3c)", test:k=>S(k).approved>=1},
+  {id:"clean",   icon:"✨", name:"Clean Machine",  desc:"Complete 10 missions",                      bg:"linear-gradient(135deg,#00e5ff,#2a5cff)", test:k=>S(k).approved>=10},
+  {id:"helper",  icon:"🤝", name:"Super Helper",   desc:"Complete 5 Kindness missions",              bg:"linear-gradient(135deg,#ff7eb3,#ff2bd6)", test:k=>S(k).kindness>=5},
+  {id:"early",   icon:"🌅", name:"Early Bird",     desc:"Complete 10 missions before 12pm",          bg:"linear-gradient(135deg,#ffe600,#ff8a00)", test:k=>S(k).morning>=10},
+  {id:"perfect", icon:"💎", name:"Perfectionist",  desc:"Complete 5 missions in a row, first time",  bg:"linear-gradient(135deg,#a0f0ff,#7b5cff)", test:k=>S(k).run>=5},
+  {id:"fire",    icon:"🔥", name:"On Fire",        desc:"Do missions 7 days in a row",               bg:"linear-gradient(135deg,#ffb347,#ff3b3b)", test:k=>streak(k)>=7},
+  {id:"quest",   icon:"📜", name:"Quest Master",   desc:"Complete 10 quests",                        bg:"linear-gradient(135deg,#c38bff,#5b2bff)", test:k=>S(k).quests>=10},
+  {id:"champ",   icon:"🏆", name:"Chore Champion", desc:"Complete 50 missions",                      bg:"linear-gradient(135deg,#ffd700,#b8860b)", test:k=>S(k).approved>=50}
+];
+
+/* ---------- small helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const clone = o => JSON.parse(JSON.stringify(o));
+const num = (v, d=0) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 ? n : d; };
 function dayKey(t){ const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function dayStart(t){ const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
+function weekStart(t){ const d = new Date(dayStart(t)); d.setDate(d.getDate() - ((d.getDay()+6) % 7)); return d.getTime(); }
+function weekKey(t){ return dayKey(weekStart(t)); }
+function nextDay(t){ const d = new Date(dayStart(t)); d.setDate(d.getDate()+1); return d.getTime(); }
+function nextWeek(t){ const d = new Date(weekStart(t)); d.setDate(d.getDate()+7); return d.getTime(); }
+function seedPick(seed, arr, n){
+  let h = 7; for(const ch of seed) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  const a = arr.slice(), out = [];
+  while(out.length < n && a.length){ h = (h*1103515245 + 12345) >>> 0; out.push(a.splice(h % a.length, 1)[0]); }
+  return out;
+}
+
+/* ---------- load + safe migration of older saved data ---------- */
+function migrate(d){
+  if(!d || typeof d !== "object") d = {};
+  const pair = (v, def) => Array.isArray(v) && v.length === 2 ? v : [clone(def), clone(def)];
+  d.points  = pair(d.points, 0).map(p => num(p));
+  d.pending = (d.pending || []).filter(x => x && typeof x.chore === "string").map(x => ({...x, id: x.id || uid()}));
+  d.done    = (d.done || []).filter(x => x && x.time > Date.now() - 21*864e5);
+  d.days    = pair(d.days, []);
+  d.bonus   = pair(d.bonus, "");
+  d.reset   = pair(d.reset, 0);
+  // Old versions stored rewards as [£1 count, takeaways, cinema trips]
+  if(Array.isArray(d.rewards) && Array.isArray(d.rewards[0]))
+    d.rewards = d.rewards.map(r => ({cash:r[0]||0, takeaway:r[1]||0, cinema:r[2]||0}));
+  d.rewards = pair(d.rewards, {});
+  d.kids    = Array.isArray(d.kids) && d.kids.length === 2 ? d.kids : ["Kai","Lexi"];
+  d.chores  = Array.isArray(d.chores) ? d.chores : clone(DEFAULT_CHORES);
+  d.shop    = Array.isArray(d.shop) ? d.shop : clone(DEFAULT_SHOP);
+  d.xp      = pair(d.xp, 0).map(x => num(x));
+  d.profiles= Array.isArray(d.profiles) && d.profiles.length === 2 ? d.profiles
+            : [{avatar:"🦊", hero:d.kids[0], saving:"takeaway"}, {avatar:"🐱", hero:d.kids[1], saving:"takeaway"}];
+  d.badges  = pair(d.badges, {});
+  if(!Array.isArray(d.stats) || d.stats.length !== 2){
+    // Start the counters from recent approved history so nothing is lost
+    d.stats = [0,1].map(k => {
+      const mine = d.done.filter(x => x.kid === k);
+      const ch = id => d.chores.find(c => c.id === id) || {};
+      return {approved: mine.length, kindness: mine.filter(x => ch(x.chore).kind).length,
+              morning: mine.filter(x => new Date(x.time).getHours() < 12).length, run: 0, quests: 0};
+    });
+  }
+  d.claimed = pair(d.claimed, []).map(a => a.slice(-300));
+  d.inbox   = pair(d.inbox, []);
+  d.once    = pair(d.once, []);
+  d.requests   = Array.isArray(d.requests) ? d.requests : [];
+  d.challenges = Array.isArray(d.challenges) ? d.challenges : [];
+  d.pin = typeof d.pin === "string" ? d.pin : "";
+  d.v = 2;
+  return d;
+}
+let data;
+try { data = migrate(JSON.parse(localStorage.getItem(STORE))); } catch(e) { data = migrate(null); }
+function save(){
+  try { localStorage.setItem(STORE, JSON.stringify(data)); }
+  catch(e) { toast("⚠️ Couldn't save — is storage full?"); }
+}
+save();
+
+const S = k => data.stats[k];
+const chore = id => data.chores.find(c => c.id === id);
+const shopItem = id => data.shop.find(r => r.id === id);
+const info = x => x.snap || chore(x.chore) || {icon:"✅", name:"Mission", xp:0, pts:0, diff:"easy"};
+const kidName = k => data.kids[k];
+const prof = k => data.profiles[k];
+
+/* ---------- levels ---------- */
+function levelInfo(xp){
+  let i = 0; while(i < LEVELS.length-1 && xp >= LEVELS[i+1][2]) i++;
+  if(i < LEVELS.length-1) return {n:i+1, name:LEVELS[i][0], icon:LEVELS[i][1], from:LEVELS[i][2], to:LEVELS[i+1][2]};
+  const extra = Math.floor((xp - LEVELS[4][2]) / 1000);
+  return {n:5+extra, name: extra ? "Legend " + "★".repeat(Math.min(extra,5)) : "Legend", icon:"👑",
+          from:LEVELS[4][2] + extra*1000, to:LEVELS[4][2] + (extra+1)*1000};
+}
+function levelName(n){ return n <= 5 ? LEVELS[n-1][0] : "Legend " + "★".repeat(Math.min(n-5,5)); }
+function levelIcon(n){ return n <= 5 ? LEVELS[n-1][1] : "👑"; }
+function unlocksAt(n){ return AVATARS.filter(a => a[1] === n).map(a => a[0]); }
+function unlockText(n){ const u = unlocksAt(n); return u.length ? "new avatars " + u.join(" ") : "a brand-new Legend star ★"; }
+function addXP(k, amount){
+  const before = levelInfo(data.xp[k]).n;
+  data.xp[k] += amount;
+  const after = levelInfo(data.xp[k]).n;
+  for(let n = before+1; n <= after; n++) data.inbox[k].push({t:"level", n});
+}
+
+/* ---------- streaks (days in a row with an approved mission) ---------- */
 function streak(k){
   const days = new Set(data.days[k]);
   const d = new Date(); let n = 0;
@@ -103,157 +380,666 @@ function streak(k){
   return n;
 }
 
-// Celebrations
+/* ---------- mission status ---------- */
+function since(freq){ return freq === "week" ? weekStart(Date.now()) : dayStart(Date.now()); }
+function status(k, c){
+  const mine = x => x.kid === k && x.chore === c.id;
+  if(c.freq === "once"){
+    if(data.once[k].includes(c.id)) return "done";
+    return data.pending.some(mine) ? "waiting" : "";
+  }
+  const from = Math.max(since(c.freq), data.reset[k] || 0);
+  const match = x => mine(x) && x.time >= from;
+  if(data.pending.some(match)) return "waiting";
+  if(data.done.some(match)) return "done";
+  return "";
+}
+const doneIn = (k, from, to) => data.done.filter(x => x.kid === k && x.time >= from && x.time < to);
+
+/* ---------- quests ---------- */
+function dailyQuests(t){
+  const pool = DAILY_POOL.filter(q => !q.needsKind || data.chores.some(c => c.kind));
+  return seedPick("d" + dayKey(t), pool, 3);
+}
+function weeklyQuest(t){ return seedPick("w" + weekKey(t), WEEKLY_POOL, 1)[0]; }
+function questBoard(k, t = Date.now()){
+  const dl = doneIn(k, dayStart(t), nextDay(t)), wl = doneIn(k, weekStart(t), nextWeek(t));
+  const has = key => data.claimed[k].includes(key);
+  const mk = (q, list, key, xp, pts, extra) => {
+    const p = Math.min(q.count(list), q.target);
+    return {q, key, p, xp, pts, claimed: has(key), ready: p >= q.target, ...extra};
+  };
+  const daily = dailyQuests(t).map(q => mk(q, dl, `d:${dayKey(t)}:${q.id}`, QUEST_XP, QUEST_PTS));
+  const allDaily = daily.every(x => x.claimed);
+  const bonus = mk(BONUS_QUEST, dl, `d:${dayKey(t)}:bonus`, BONUS_XP, BONUS_PTS, {locked: !allDaily});
+  const wq = weeklyQuest(t);
+  const weekly = mk(wq, wl, `w:${weekKey(t)}:${wq.id}`, WEEK_XP, WEEK_PTS);
+  const custom = data.challenges.map(ch => {
+    const q = {id:ch.id, icon:ch.icon, name:ch.name, target:ch.target,
+      desc: `Complete ${ch.target} ${ch.chore === "any" ? "missions" : "× " + (chore(ch.chore)?.name || "that mission")} this week`,
+      count: l => l.filter(x => ch.chore === "any" || x.chore === ch.chore).length};
+    return mk(q, wl, `c:${ch.id}:${weekKey(t)}`, ch.xp, ch.pts);
+  });
+  return {daily, bonus, weekly, custom};
+}
+function claim(k, entry){
+  if(data.claimed[k].includes(entry.key)) return;
+  data.claimed[k].push(entry.key);
+  data.claimed[k] = data.claimed[k].slice(-300);
+  data.points[k] += entry.pts;
+  S(k).quests++;
+  data.inbox[k].push({t:"quest", icon:entry.q.icon, name:entry.q.name, xp:entry.xp, pts:entry.pts});
+  addXP(k, entry.xp);
+}
+function checkQuests(k, t){
+  let b = questBoard(k, t);
+  b.daily.forEach(e => { if(e.ready && !e.claimed) claim(k, e); });
+  b = questBoard(k, t); // bonus unlocks once all three are claimed
+  if(!b.bonus.locked && b.bonus.ready && !b.bonus.claimed) claim(k, b.bonus);
+  if(b.weekly.ready && !b.weekly.claimed) claim(k, b.weekly);
+  b.custom.forEach(e => { if(e.ready && !e.claimed) claim(k, e); });
+}
+
+/* ---------- badges ---------- */
+function checkBadges(k){
+  BADGES.forEach(b => {
+    if(!data.badges[k][b.id] && b.test(k)){
+      data.badges[k][b.id] = Date.now();
+      data.inbox[k].push({t:"badge", id:b.id});
+    }
+  });
+}
+
+/* ---------- celebrations ---------- */
 let ac;
-function chime(big){
+function chime(kind){
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = big ? [523,659,784,1047,1319] : [659,988];
-    notes.forEach((f,i)=>{
+    if(ac.state === "suspended") ac.resume();
+    const notes = kind === "fanfare" ? [523,659,784,1047,784,1047,1319]
+                : kind === "big" ? [523,659,784,1047,1319] : [659,988];
+    notes.forEach((f,i) => {
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i*0.12;
       o.type = "triangle"; o.frequency.value = f;
-      g.gain.setValueAtTime(0.2, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
       o.connect(g); g.connect(ac.destination);
-      o.start(t); o.stop(t + 0.3);
+      o.start(t); o.stop(t + 0.32);
     });
   } catch(e) {}
 }
 function confetti(n){
-  const colours = ["#39ff14","#00e5ff","#ff2bd6","#ffe600"];
+  const colours = ["#39ff14","#00e5ff","#ff2bd6","#ffe600","#ffb347"];
   for(let i = 0; i < n; i++){
     const s = document.createElement("div");
     s.className = "cf";
     s.style.left = Math.random()*100 + "vw";
-    s.style.background = colours[i % 4];
-    s.style.animationDuration = (1 + Math.random()*1.5) + "s";
-    s.style.animationDelay = Math.random()*0.3 + "s";
+    s.style.background = colours[i % colours.length];
+    s.style.animationDuration = (1.2 + Math.random()*1.6) + "s";
+    s.style.animationDelay = Math.random()*0.35 + "s";
     document.body.appendChild(s);
-    setTimeout(()=>s.remove(), 3000);
+    setTimeout(() => s.remove(), 3500);
   }
 }
-function celebrate(big){ confetti(big ? 120 : 40); chime(big); }
-function crossed(before, after){ return GOALS.some(g => before < g[2] && after >= g[2]); }
-
+function celebrate(size){ confetti(size === "big" ? 130 : 45); chime(size === "big" ? "big" : "small"); }
+let toastTimer;
 function toast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"), 2000);
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-function goals(p){
-  return `<div class="goals">` + GOALS.map(g=>{
-    const pct = Math.min(p/g[2]*100, 100), left = Math.max(g[2]-p, 0);
-    return `<div class="goal"><div class="icon">${g[0]}</div>${g[1]}
-      <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-      ${left ? left + " to go" : "Ready! 🎉"}</div>`;
-  }).join("") + `</div>`;
-}
-
-function rewarded(k){
-  const r = data.rewards[k];
-  if(!r[0] && !r[1] && !r[2]) return "No rewards yet";
-  return `Rewarded: 💷 £${r[0]} · 🍕 ${r[1]} · 🎬 ${r[2]}`;
-}
-
-function home(){
-  const w = data.pending.length;
-  app.innerHTML = `<h1>CHORE QUEST</h1>` +
-    KIDS.map((n,k)=>{
-      const s = streak(k);
-      return `<button class="big c${k}" onclick="kid(${k})">${n}<br><small style="font-size:16px">⭐ ${data.points[k]} points${s ? " · 🔥 " + s : ""}<br>🏆 ${rewarded(k)}</small></button>`;
-    }).join("") +
-    `<button class="big cp" onclick="showParent()">Parent${w ? " (" + w + " waiting)" : ""}</button>`;
-}
-
-function kid(k){
-  const p = data.points[k], s = streak(k), toNext = 7 - (s % 7);
-  const fresh = data.done.filter(x => x.kid === k && (x.approved || 0) > data.seen[k]);
-  app.innerHTML = `<div class="top"><button class="back" onclick="home()">‹</button>
-    <div class="name">${KIDS[k]}</div><div class="fire">🔥 ${s}</div><div class="pts">⭐ ${p}</div></div>` +
-    goals(p) +
-    `<div class="streak">${s ? "🔥 " + s + "-day streak! " : "Do a chore today to start a streak! "}${toNext} more day${toNext > 1 ? "s" : ""} for +${STREAK_BONUS}</div>` +
-    `<div class="grid">` + CHORES.map(c=>{
-      const st = status(k, c);
-      const when = c[4] === "week" ? "this week" : "today";
-      const label = st === "waiting" ? "⏳ Waiting" : st === "done" ? "✓ Done " + when : "+" + c[3];
-      const note = c[4] === "week" ? "<small>once a week</small>" : "";
-      return `<button class="tile c${k}${st ? " used" : ""}" ${st ? "disabled" : ""} onclick="logChore(${k},'${c[0]}')">
-        <span class="icon">${c[1]}</span>${c[2]}<b>${label}</b>${st ? "" : note}</button>`;
-    }).join("") + `</div>`;
-  app.innerHTML += `<button class="reset" onclick="resetTiles(${k})">🔄 Do more chores</button>`;
-  if(fresh.length){
-    const gained = fresh.reduce((a,x) => a + (x.earned || 0), 0);
-    data.seen[k] = Date.now();
-    save();
-    toast(`+${gained} points approved! 🎉`);
-    celebrate(crossed(p - gained, p));
+/* Messages waiting for a child (approvals, level-ups, badges...) */
+let modalQueue = [];
+function showInbox(k){
+  const box = data.inbox[k];
+  if(!box.length) return;
+  data.inbox[k] = []; save();
+  const oks = box.filter(m => m.t === "ok");
+  const list = [];
+  if(oks.length){
+    const xp = oks.reduce((a,m) => a + m.xp, 0), pts = oks.reduce((a,m) => a + m.pts, 0);
+    const bonus = oks.some(m => m.bonus);
+    list.push({mc:"var(--green)", bi: oks.slice(0,5).map(m => m.icon).join(""), title: oks.length > 1 ? "Missions approved!" : "Mission approved!",
+      text: oks.length > 1 ? `HQ checked ${oks.length} of your missions. Great work!` : `${esc(oks[0].name)} — nailed it!`,
+      gain:`<i>+${xp} XP</i> · <em>+${pts} ⭐</em>` + (bonus ? `<br><small>🔥 includes a ${STREAK_BONUS} ⭐ streak bonus!</small>` : ""), size:"small"});
   }
-}
-
-function resetTiles(k){
-  if(!confirm(`Clear ${KIDS[k]}'s ticked chores so they can do more? Points stay the same.`)) return;
-  data.reset[k] = Date.now();
-  save();
-  kid(k);
-  toast("Ready for more! 💪");
-}
-
-function logChore(k, id){
-  if(status(k, chore(id))) return;
-  data.pending.push({kid:k, chore:id, time:Date.now()});
-  save();
-  toast("Sent for approval! ✅");
-  kid(k);
-}
-
-function showParent(){
-  let h = `<div class="top"><button class="back" onclick="home()">‹</button><div class="name">Parent</div></div>`;
-  h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>🔥 ${streak(k)} · ⭐ ${data.points[k]}</b></div><div class="give">` +
-    GOALS.map((g,i)=>`<button ${data.points[k] < g[2] ? "disabled" : ""} onclick="give(${k},${i})">${g[0]} ${i ? g[1] : "Pay £1"}</button>`).join("") + `</div>`).join("");
-  h += data.pending.length ? `<div class="wait">Waiting for approval</div>` : `<div class="wait">Nothing waiting 🎉</div>`;
-  data.pending.forEach((x,j)=>{
-    const c = chore(x.chore);
-    h += `<div class="item"><span>${KIDS[x.kid]}: ${c[1]} ${c[2]} (+${c[3]})</span>
-      <button class="yes" onclick="decide(${j},true)">✓</button>
-      <button class="no" onclick="decide(${j},false)">✗</button></div>`;
+  box.filter(m => m.t !== "ok").forEach(m => {
+    if(m.t === "reject") list.push({mc:"var(--cyan)", bi:m.icon, title:"Not quite finished!",
+      text:`${esc(m.name)}: give it another go and you'll earn your XP. You've got this! 💪`, btn:"I'll try again"});
+    if(m.t === "quest") list.push({mc:"var(--cyan)", bi:m.icon, title:"Quest complete!", text:esc(m.name),
+      gain:`<i>+${m.xp} XP</i> · <em>+${m.pts} ⭐</em>`, size:"big"});
+    if(m.t === "level") list.push({mc:"var(--yellow)", bi:levelIcon(m.n), title:"LEVEL UP!",
+      text:`You're now Level ${m.n}: <b>${levelName(m.n)}</b>!<br>Unlocked: ${unlockText(m.n)}`, size:"fanfare", btn:"Awesome!"});
+    if(m.t === "badge"){ const b = BADGES.find(x => x.id === m.id); if(b) list.push({mc:"var(--pink)",
+      bi:`<div class="medal" style="--bgc:${b.bg};--glow:#ff2bd6">${b.icon}</div>`, title:"New badge!", text:`<b>${b.name}</b><br>${b.desc}`, size:"big"}); }
+    if(m.t === "reward") list.push({mc:"var(--yellow)", bi:m.icon, title:"Reward unlocked!",
+      text:`HQ said YES to <b>${esc(m.name)}</b>. Enjoy it! 🎉`, size:"big", btn:"Woohoo!"});
+    if(m.t === "rewardNo") list.push({mc:"var(--cyan)", bi:m.icon, title:"Not this time",
+      text:`${esc(m.name)} wasn't approved yet — your points are safe. Ask a grown-up about it.`, btn:"OK"});
   });
-  app.innerHTML = h;
+  modalQueue.push(...list);
+  if(!$("modal").innerHTML) nextModal();
+}
+function nextModal(){
+  const m = modalQueue.shift();
+  if(!m){ $("modal").innerHTML = ""; render(); return; }
+  $("modal").innerHTML = `<div class="ov"><div class="mcard" style="--mc:${m.mc}">
+    <div class="bi">${m.bi}</div><h2>${m.title}</h2><p>${m.text}</p>${m.gain ? `<div class="gain">${m.gain}</div>` : ""}
+    <button onclick="nextModal()">${m.btn || "Yes!"}</button></div></div>`;
+  if(m.size === "fanfare"){ confetti(160); chime("fanfare"); }
+  else if(m.size) celebrate(m.size);
 }
 
-function give(k, i){
-  const g = GOALS[i];
-  if(data.points[k] < g[2]) return;
-  if(!confirm(`Give ${KIDS[k]} ${i ? "the " + g[1].toLowerCase() : "£1"} for ${g[2]} points?`)) return;
-  data.points[k] -= g[2];
-  data.rewards[k][i]++;
+/* ---------- view state ---------- */
+let view = {s:"home"};
+let parentOpen = false;
+function go(v){ view = v; window.scrollTo(0,0); render(); }
+function render(){
+  const app = $("app");
+  app.className = view.k !== undefined ? "k" + view.k : "";
+  document.body.classList.toggle("nonav", view.s !== "kid");
+  $("nav").innerHTML = "";
+  if(view.s === "home") return renderHome();
+  if(view.s === "kid") return renderKid();
+  if(view.s === "pin") return renderPin();
+  if(view.s === "parent") return parentOpen ? renderParent() : go({s:"pin"});
+}
+
+/* ---------- HOME ---------- */
+function rewardedText(k){
+  const parts = Object.entries(data.rewards[k]).filter(([,n]) => n > 0).map(([id,n]) => {
+    if(id === "cash") return `💷 £${n}`;
+    return `${shopItem(id)?.icon || "🎁"} ${n}`;
+  });
+  return parts.length ? "Rewarded: " + parts.join(" · ") : "No rewards yet";
+}
+function renderHome(){
+  const waiting = data.pending.length + data.requests.length;
+  $("app").innerHTML = `<h1>CHORE QUEST</h1>` +
+    [0,1].map(k => {
+      const L = levelInfo(data.xp[k]), s = streak(k), news = data.inbox[k].length;
+      return `<button class="big k${k}" onclick="go({s:'kid',k:${k},tab:'base'})">
+        <span class="av">${prof(k).avatar}</span>
+        <span class="grow"><b>${esc(kidName(k))}${news ? `<span class="dot">${news}</span>` : ""}</b>
+        <small>${L.icon} Lv ${L.n} ${L.name} · ⭐ ${data.points[k]}${s ? " · 🔥 " + s : ""}</small>
+        <small>🏆 ${rewardedText(k)}</small></span></button>`;
+    }).join("") +
+    `<button class="big cp" onclick="go({s:'parent',tab:'approve'})">🔒 Parent HQ${waiting ? `<span class="dot">${waiting}</span>` : ""}</button>`;
+}
+
+/* ---------- KID SCREENS ---------- */
+const KID_TABS = [["base","🏠","Base"],["missions","⚔️","Missions"],["quests","📜","Quests"],["badges","🏅","Badges"],["shop","🛒","Shop"]];
+function kidNav(k){
+  $("nav").innerHTML = `<nav class="nav k${k}"><div>` + KID_TABS.map(([id,ic,lb]) =>
+    `<button class="${view.tab === id ? "on" : ""}" onclick="go({s:'kid',k:${k},tab:'${id}'})"><span>${ic}</span>${lb}</button>`).join("") + `</div></nav>`;
+}
+function topBar(k){
+  return `<div class="top"><button class="back" onclick="go({s:'home'})" aria-label="Back">‹</button>
+    <div class="who"><span>${prof(k).avatar} ${esc(prof(k).hero)}</span></div>
+    <span class="chip pts">⭐ ${data.points[k]}</span></div>`;
+}
+function renderKid(){
+  const k = view.k;
+  kidNav(k);
+  const tabs = {base:kidBase, missions:kidMissions, quests:kidQuests, badges:kidBadges, shop:kidShop, me:kidMe};
+  $("app").innerHTML = topBar(k) + (tabs[view.tab] || kidBase)(k);
+  showInbox(k);
+}
+function heroCard(k){
+  const L = levelInfo(data.xp[k]), x = data.xp[k];
+  const pct = Math.min(100, (x - L.from) / (L.to - L.from) * 100);
+  return `<div class="card hero"><button class="av" onclick="go({s:'kid',k:${k},tab:'me'})" aria-label="Change avatar">${prof(k).avatar}</button>
+    <div class="grow"><div class="lvl">${L.icon} Level ${L.n} · ${L.name}</div>
+    <div class="hn">${esc(prof(k).hero)}</div>
+    <div class="bar"><div class="fill xp" style="width:${pct}%"></div></div>
+    <div class="muted">${x} XP · ${L.to - x} XP to Level ${L.n+1}</div>
+    <div class="next">Next: <b>${levelName(L.n+1)}</b> unlocks ${unlockText(L.n+1)}</div></div></div>`;
+}
+function savingCard(k){
+  const r = shopItem(prof(k).saving) || data.shop[0];
+  if(!r) return "";
+  const p = data.points[k], pct = Math.min(100, p / r.cost * 100), left = Math.max(0, r.cost - p);
+  return `<div class="card"><div class="row"><span style="font-size:36px">${r.icon}</span><div class="grow">
+    <div class="muted">Saving for</div><b>${esc(r.name)}</b>
+    <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+    <div class="muted">${left ? `${left} more ⭐ to go` : "You can afford it! Visit the Shop 🎉"}</div></div></div></div>`;
+}
+function kidBase(k){
+  const b = questBoard(k), s = streak(k);
+  const avail = data.chores.filter(c => !status(k, c));
+  const got = BADGES.filter(x => data.badges[k][x.id]).sort((a,b2) => data.badges[k][b2.id] - data.badges[k][a.id]);
+  const qrow = e => `<div class="qrow"><span class="qi">${e.q.icon}</span><div class="grow"><b>${e.q.name}</b>
+      <div class="bar"><div class="fill" style="width:${e.p/e.q.target*100}%"></div></div></div>
+      <span class="tick">${e.claimed ? "✅" : `<span class="muted">${e.p}/${e.q.target}</span>`}</span></div>`;
+  return heroCard(k) +
+    `<div class="stats"><div class="stat p"><b>⭐ ${data.points[k]}</b><span class="muted">reward points</span></div>
+      <div class="stat f"><b>🔥 ${s}</b><span class="muted">${s ? "day streak" : "start a streak today!"}</span></div></div>` +
+    `<h2>Today's missions <small>${avail.length} ready</small></h2>` +
+    (avail.length ? `<div class="peek">` + avail.map(c => `<button style="--dc:${DIFF[c.diff]?.col}" onclick="go({s:'kid',k:${k},tab:'missions'})"><span>${c.icon}</span>${esc(c.name)}</button>`).join("") + `</div>`
+      : `<div class="card empty">All missions done — legend! 🏆</div>`) +
+    `<h2>Daily quests <small>new every day</small></h2><div class="card">${b.daily.map(qrow).join("")}
+      <button class="linkbtn" onclick="go({s:'kid',k:${k},tab:'quests'})">See all quests →</button></div>` +
+    `<h2>Next reward</h2>` + savingCard(k) +
+    `<h2>Badges <small>${got.length}/${BADGES.length}</small></h2><div class="card">` +
+      (got.length ? `<div class="badgemini">${got.slice(0,4).map(x => `<div class="medal" style="--bgc:${x.bg};--glow:transparent;width:56px;height:56px;font-size:28px;margin:0">${x.icon}</div>`).join("")}</div>`
+        : `<div class="muted">Complete your first mission to earn 👣 First Steps!</div>`) +
+      `<button class="linkbtn" onclick="go({s:'kid',k:${k},tab:'badges'})">See my badges →</button></div>`;
+}
+function missionCard(k, c){
+  const st = status(k, c), d = DIFF[c.diff] || DIFF.easy;
+  const when = c.freq === "week" ? "this week" : c.freq === "once" ? "" : "today";
+  const go2 = st === "waiting" ? `<div class="go">⏳ Waiting for HQ</div>`
+            : st === "done" ? `<div class="go ok">✓ Done ${when}</div>` : `<div class="go">I did it!</div>`;
+  return `<button class="mc ${c.diff}${st ? " used" : ""}" style="--dc:${d.col}" ${st ? "disabled" : ""} onclick="logMission(${k},'${c.id}')">
+    ${c.freq !== "day" ? `<span class="freq">${c.freq === "week" ? "Weekly" : "One-off"}</span>` : ""}
+    <span class="dt">${d.label}</span><span class="mi">${c.icon}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>
+    <span class="rw"><i>+${c.xp} XP</i> · <em>+${c.pts} ⭐</em></span>${go2}</button>`;
+}
+function kidMissions(k){
+  const order = {"":0, waiting:1, done:2};
+  const list = data.chores.slice().sort((a,b) => order[status(k,a)] - order[status(k,b)]);
+  const ready = list.filter(c => !status(k,c)).length;
+  return `<h2 style="margin-top:4px">Missions <small>${ready} ready</small></h2>` +
+    (list.length ? `<div class="mgrid">${list.map(c => missionCard(k, c)).join("")}</div>` : `<div class="card empty">No missions yet — ask HQ to add some!</div>`) +
+    `<button class="reset" onclick="resetTiles(${k})">🔄 Do more chores</button>`;
+}
+function questCard(e, sub){
+  const cls = e.claimed ? "done" : e.locked ? "locked" : "";
+  const state = e.claimed ? "✅ Done" : e.locked ? "🔒 Locked" : `${e.p}/${e.q.target}`;
+  return `<div class="qc ${cls}"><span class="qi">${e.q.icon}</span><div class="grow">
+    <h3>${esc(e.q.name)}</h3><p>${e.locked ? "Finish all 3 daily quests to unlock" : esc(e.q.desc)}</p>
+    ${e.claimed || e.locked ? "" : `<div class="bar"><div class="fill" style="width:${e.p/e.q.target*100}%"></div></div>`}
+    <div class="qr"><i>+${e.xp} XP</i> · <em>+${e.pts} ⭐</em>${sub ? ` · <span class="muted">${sub}</span>` : ""}</div></div>
+    <span class="state">${state}</span></div>`;
+}
+function kidQuests(k){
+  const b = questBoard(k);
+  return `<h2 style="margin-top:4px">Daily quests <small>new ones tomorrow</small></h2>` +
+    b.daily.map(e => questCard(e)).join("") + questCard(b.bonus, "bonus") +
+    `<h2>Weekly challenge <small>resets Monday</small></h2>` + questCard(b.weekly) +
+    (b.custom.length ? `<h2>Special challenges from HQ</h2>` + b.custom.map(e => questCard(e, "this week")).join("") : "") +
+    `<p class="muted" style="text-align:center;margin-top:14px">Quests count missions once HQ has approved them. Missed a day? No problem — new quests arrive every morning!</p>`;
+}
+function kidBadges(k){
+  const got = BADGES.filter(b => data.badges[k][b.id]).length;
+  return `<h2 style="margin-top:4px">Badge collection <small>${got}/${BADGES.length} collected</small></h2><div class="bgrid">` +
+    BADGES.map(b => {
+      const t = data.badges[k][b.id];
+      return `<div class="bc ${t ? "" : "locked"}"><div class="medal" style="--bgc:${b.bg};--glow:#ffffff55">${b.icon}</div>
+        <h3>${b.name}</h3><p>${b.desc}</p>${t ? `<div class="when">Unlocked ${new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</div>` : ""}</div>`;
+    }).join("") + `</div>`;
+}
+const held = k => data.requests.filter(r => r.kid === k).reduce((a,r) => a + r.snap.cost, 0);
+function kidShop(k){
+  const free = data.points[k] - held(k);
+  return `<div class="card balance"><b>⭐ ${data.points[k]}</b><span class="muted">reward points${held(k) ? ` · ${held(k)} waiting for HQ` : ""}</span></div>` +
+    `<h2>Rewards shop <small>tap ☆ to save for it</small></h2>` +
+    (data.shop.length ? data.shop.map(r => {
+      const pend = data.requests.some(q => q.kid === k && q.reward === r.id);
+      const can = free >= r.cost, pct = Math.min(100, Math.max(0, free) / r.cost * 100), saving = prof(k).saving === r.id;
+      return `<div class="sc ${can && !pend ? "can" : ""}"><span class="si">${r.icon}</span><div class="grow">
+        <h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p><div class="cost">${r.cost} ⭐</div>
+        ${pend ? `<div class="muted">⏳ Waiting for HQ to say yes</div>` : can ? "" :
+          `<div class="bar"><div class="fill" style="width:${pct}%"></div></div><div class="muted">${r.cost - Math.max(0,free)} more ⭐ needed</div>`}
+        </div><div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <button class="star ${saving ? "on" : ""}" onclick="setSaving(${k},'${r.id}')" aria-label="Save for this">${saving ? "⭐" : "☆"}</button>
+        ${can && !pend ? `<button class="redeem" onclick="requestReward(${k},'${r.id}')">Get it!</button>` : ""}</div></div>`;
+    }).join("") : `<div class="card empty">The shop is empty — ask HQ to add rewards!</div>`) +
+    `<p class="muted" style="text-align:center">When you tap “Get it!”, HQ gets a request. Points only come off when a grown-up says yes.</p>`;
+}
+function kidMe(k){
+  const lv = levelInfo(data.xp[k]).n, st = S(k);
+  const got = BADGES.filter(b => data.badges[k][b.id]).length;
+  return `<h2 style="margin-top:4px">My hero</h2><div class="card">
+    <label for="hero">Hero name</label><div class="row"><input id="hero" maxlength="20" value="${esc(prof(k).hero)}">
+    <button class="btn main" onclick="saveHero(${k})">Save</button></div>
+    <label>Choose your avatar</label><div class="avgrid">` +
+    AVATARS.map(([a,l]) => `<button class="${prof(k).avatar === a ? "on" : ""}" ${lv >= l ? "" : "disabled"} onclick="setAvatar(${k},'${a}')">${a}${lv >= l ? "" : `<small>Lv ${l}</small>`}</button>`).join("") +
+    `</div></div><h2>My progress</h2><div class="card">
+      <div class="qrow"><span class="qi">⚔️</span><b class="grow">Missions completed</b><b>${st.approved}</b></div>
+      <div class="qrow"><span class="qi">💖</span><b class="grow">Kindness missions</b><b>${st.kindness}</b></div>
+      <div class="qrow"><span class="qi">📜</span><b class="grow">Quests completed</b><b>${st.quests}</b></div>
+      <div class="qrow"><span class="qi">🏅</span><b class="grow">Badges</b><b>${got}/${BADGES.length}</b></div>
+      <div class="qrow"><span class="qi">✨</span><b class="grow">Total XP</b><b>${data.xp[k]}</b></div>
+      <div class="qrow"><span class="qi">🏆</span><b class="grow">Rewards</b><b style="font-size:13px">${rewardedText(k).replace("Rewarded: ","")}</b></div></div>`;
+}
+
+/* ---------- kid actions ---------- */
+function logMission(k, id){
+  const c = chore(id);
+  if(!c || status(k, c)) return;
+  data.pending.push({id:uid(), kid:k, chore:id, time:Date.now(),
+    snap:{icon:c.icon, name:c.name, xp:c.xp, pts:c.pts, diff:c.diff, kind:!!c.kind, freq:c.freq}});
   save();
-  showParent();
-  toast(`${KIDS[k]}: ${g[0]} reward given!`);
-  celebrate(true);
+  confetti(30); chime("small");
+  toast(`${c.icon} Mission sent to HQ! ⏳`);
+  render();
+}
+function resetTiles(k){
+  if(!confirm(`Clear ${kidName(k)}'s ticked missions so they can do more? Points and XP stay the same.`)) return;
+  data.reset[k] = Date.now(); save(); render(); toast("Ready for more! 💪");
+}
+function setSaving(k, id){ prof(k).saving = id; save(); render(); toast("⭐ Saving goal set!"); }
+function setAvatar(k, a){
+  const need = (AVATARS.find(x => x[0] === a) || [,99])[1];
+  if(levelInfo(data.xp[k]).n < need) return;
+  prof(k).avatar = a; save(); render();
+}
+function saveHero(k){
+  const v = $("hero").value.trim().slice(0,20);
+  if(!v) return toast("Your hero needs a name!");
+  prof(k).hero = v; save(); render(); toast("Name saved! 🦸");
+}
+function requestReward(k, id){
+  const r = shopItem(id); if(!r) return;
+  if(data.requests.some(q => q.kid === k && q.reward === id)) return;
+  if(data.points[k] - held(k) < r.cost) return toast("Not enough ⭐ yet — keep going!");
+  if(!confirm(`Ask HQ for ${r.name} (${r.cost} ⭐)? Points only come off when a grown-up says yes.`)) return;
+  data.requests.push({id:uid(), kid:k, reward:id, time:Date.now(), snap:{icon:r.icon, name:r.name, cost:r.cost}});
+  save(); confetti(40); chime("small"); toast(`${r.icon} Request sent to HQ!`); render();
 }
 
-function decide(j, yes){
-  const x = data.pending.splice(j,1)[0];
-  if(!yes){ save(); showParent(); return; }
-  const k = x.kid, before = data.points[k];
-  let earned = chore(x.chore)[3], bonus = false;
-  const day = dayKey(x.time);
-  if(!data.days[k].includes(day)){ data.days[k].push(day); data.days[k] = data.days[k].slice(-60); }
-  const s = streak(k), today = dayKey(Date.now());
-  if(s > 0 && s % 7 === 0 && data.bonus[k] !== today){
-    earned += STREAK_BONUS; data.bonus[k] = today; bonus = true;
+/* ---------- PARENT PIN ---------- */
+let pinBuf = "", pinMode = "enter", pinFirst = "", pinFails = 0, pinLockUntil = 0;
+async function hashPin(p){
+  const s = "chore-quest-pin:" + p;
+  try {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+  } catch(e) {
+    let h = 5381; for(const ch of s) h = ((h*33) ^ ch.charCodeAt(0)) >>> 0;
+    return "f" + h.toString(16);
   }
-  data.points[k] += earned;
-  x.approved = Date.now(); x.earned = earned;
+}
+function renderPin(msg = ""){
+  if(!data.pin && pinMode === "enter") pinMode = "new1";
+  const title = pinMode === "new1" ? "Create a 4-digit parent PIN" : pinMode === "new2" ? "Type the new PIN again"
+              : pinMode === "change" ? "Type your new PIN" : "Enter parent PIN";
+  $("app").innerHTML = `<div class="top"><button class="back" onclick="pinCancel()">‹</button><div class="who">🔒 Parent HQ</div></div>
+    <div class="pin" id="pinbox"><p style="font-size:19px;font-weight:800">${title}</p>
+    ${pinMode === "new1" ? `<p class="muted">Keep it secret so only grown-ups can approve missions and rewards.</p>` : ""}
+    <div class="dots">${[0,1,2,3].map(i => `<i class="${i < pinBuf.length ? "f" : ""}"></i>`).join("")}</div>
+    <div class="err">${msg}</div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<button onclick="pinKey('${n}')">${n}</button>`).join("")}
+    <button onclick="pinKey('del')">⌫</button><button onclick="pinKey('0')">0</button><button onclick="pinCancel()" style="font-size:18px">Cancel</button></div></div>`;
+}
+function pinCancel(){ pinBuf = ""; pinMode = "enter"; go(parentOpen ? {s:"parent", tab:"settings"} : {s:"home"}); }
+async function pinKey(n){
+  if(Date.now() < pinLockUntil) return renderPin(`Too many tries — wait ${Math.ceil((pinLockUntil-Date.now())/1000)}s`);
+  if(n === "del"){ pinBuf = pinBuf.slice(0,-1); return renderPin(); }
+  if(pinBuf.length >= 4) return;
+  pinBuf += n; renderPin();
+  if(pinBuf.length < 4) return;
+  const entered = pinBuf; pinBuf = "";
+  if(pinMode === "new1" || pinMode === "change"){ pinFirst = entered; pinMode = "new2"; return setTimeout(() => renderPin(), 150); }
+  if(pinMode === "new2"){
+    if(entered !== pinFirst){ pinMode = data.pin ? "change" : "new1"; return shakePin("PINs didn't match — try again"); }
+    data.pin = await hashPin(entered); save();
+    pinMode = "enter"; parentOpen = true; toast("🔒 Parent PIN saved");
+    return go({s:"parent", tab: view.tab || "approve"});
+  }
+  if(await hashPin(entered) === data.pin){
+    pinFails = 0; parentOpen = true; go({s:"parent", tab:view.tab || "approve"});
+  } else {
+    pinFails++;
+    if(pinFails >= 5){ pinLockUntil = Date.now() + 30000; pinFails = 0; }
+    shakePin("Wrong PIN");
+  }
+}
+function shakePin(msg){ renderPin(msg); const b = $("pinbox"); if(b){ b.classList.add("shake"); } }
+
+/* ---------- PARENT HQ ---------- */
+const P_TABS = [["approve","✅ Approvals"],["missions","⚔️ Missions"],["shop","🛒 Rewards"],["challenges","🎯 Challenges"],["settings","⚙️ Settings"]];
+let editing = null; // {type, id}
+function lockParent(){ parentOpen = false; editing = null; go({s:"home"}); }
+function renderParent(){
+  const waiting = data.pending.length + data.requests.length;
+  const body = {approve:pApprove, missions:pMissions, shop:pShop, challenges:pChallenges, settings:pSettings}[view.tab] || pApprove;
+  $("app").innerHTML = `<div class="top"><button class="back" onclick="lockParent()" aria-label="Lock and leave">‹</button>
+    <div class="who">🛡️ Parent HQ</div><button class="btn" onclick="lockParent()">🔒 Lock</button></div>
+    <div class="ptabs">${P_TABS.map(([id,lb]) => `<button class="${view.tab === id ? "on" : ""}" onclick="editing=null;go({s:'parent',tab:'${id}'})">${lb}${id === "approve" && waiting ? ` (${waiting})` : ""}</button>`).join("")}</div>` + body();
+}
+function when(t){
+  const d = new Date(t), today = dayStart(Date.now());
+  const hm = d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  return t >= today ? `Today ${hm}` : t >= today - 864e5 ? `Yesterday ${hm}` : d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}) + " " + hm;
+}
+function pApprove(){
+  let h = [0,1].map(k => {
+    const L = levelInfo(data.xp[k]);
+    return `<div class="card k${k}" style="border-color:var(--acc)"><div class="row"><span style="font-size:36px">${prof(k).avatar}</span>
+      <div class="grow"><b style="font-size:18px">${esc(kidName(k))}</b><div class="muted">Lv ${L.n} ${L.name} · ${data.xp[k]} XP · 🔥 ${streak(k)}</div></div>
+      <span class="chip pts">⭐ ${data.points[k]}</span></div>
+      <div class="muted" style="margin-top:8px">${rewardedText(k)} · Give a reward now:</div>
+      <div class="give">${data.shop.map(r => `<button ${data.points[k] < r.cost ? "disabled" : ""} onclick="giveNow(${k},'${r.id}')">${r.icon} ${esc(r.name)}</button>`).join("")}</div></div>`;
+  }).join("");
+  h += `<h2>Missions to check <small>${data.pending.length}</small></h2>`;
+  h += data.pending.length ? data.pending.map(x => { const c = info(x); return `<div class="item">
+      <span style="font-size:30px">${c.icon}</span><div class="grow"><b>${esc(kidName(x.kid))}: ${esc(c.name)}</b>
+      <span class="muted">${when(x.time)} · +${c.xp} XP · +${c.pts} ⭐</span></div>
+      <button class="yes" onclick="approveMission('${x.id}')" aria-label="Approve">✓</button>
+      <button class="no" onclick="rejectMission('${x.id}')" aria-label="Not quite">✗</button></div>`; }).join("")
+    : `<div class="card empty">All clear! 🎉</div>`;
+  h += `<h2>Reward requests <small>${data.requests.length}</small></h2>`;
+  h += data.requests.length ? data.requests.map(r => `<div class="item">
+      <span style="font-size:30px">${r.snap.icon}</span><div class="grow"><b>${esc(kidName(r.kid))}: ${esc(r.snap.name)}</b>
+      <span class="muted">${when(r.time)} · ${r.snap.cost} ⭐ (has ${data.points[r.kid]})</span></div>
+      <button class="yes" onclick="approveReward('${r.id}')" aria-label="Approve">✓</button>
+      <button class="no" onclick="rejectReward('${r.id}')" aria-label="Decline">✗</button></div>`).join("")
+    : `<div class="card empty">No reward requests.</div>`;
+  return h;
+}
+function approveMission(id){
+  const j = data.pending.findIndex(x => x.id === id);
+  if(j < 0) return render(); // already handled — never award twice
+  const x = data.pending.splice(j,1)[0], k = x.kid, c = info(x), st = S(k);
+  let pts = c.pts || 0, bonus = false;
+  const xp = c.xp || 0;
+  st.approved++; st.run++;
+  if(c.kind) st.kindness++;
+  if(new Date(x.time).getHours() < 12) st.morning++;
+  const day = dayKey(x.time);
+  if(!data.days[k].includes(day)){ data.days[k].push(day); data.days[k] = data.days[k].slice(-90); }
+  const s = streak(k), today = dayKey(Date.now());
+  if(s > 0 && s % 7 === 0 && data.bonus[k] !== today){ pts += STREAK_BONUS; data.bonus[k] = today; bonus = true; }
+  data.points[k] += pts;
+  x.approved = Date.now(); x.earned = pts; x.xpEarned = xp;
   data.done.push(x);
-  save();
-  showParent();
-  toast(`${KIDS[k]} +${earned}${bonus ? " 🔥 streak bonus!" : ""}`);
-  celebrate(bonus || crossed(before, data.points[k]));
+  if((c.freq || chore(x.chore)?.freq) === "once" && !data.once[k].includes(x.chore)) data.once[k].push(x.chore);
+  data.inbox[k].push({t:"ok", icon:c.icon, name:c.name, xp, pts, bonus});
+  addXP(k, xp);
+  checkQuests(k, x.time);
+  checkBadges(k);
+  save(); render();
+  toast(`${kidName(k)} +${xp} XP · +${pts} ⭐${bonus ? " 🔥 bonus!" : ""}`);
+  celebrate("small");
+}
+function rejectMission(id){
+  const j = data.pending.findIndex(x => x.id === id);
+  if(j < 0) return render();
+  const x = data.pending.splice(j,1)[0], c = info(x);
+  S(x.kid).run = 0;
+  data.inbox[x.kid].push({t:"reject", icon:c.icon, name:c.name});
+  save(); render(); toast("Sent back with a friendly “not quite”");
+}
+function approveReward(id){
+  const j = data.requests.findIndex(r => r.id === id);
+  if(j < 0) return render();
+  const r = data.requests[j], k = r.kid;
+  if(data.points[k] < r.snap.cost) return alert(`${kidName(k)} only has ${data.points[k]} ⭐ now, so this can't be approved yet.`);
+  if(!confirm(`Give ${kidName(k)} ${r.snap.name}? ${r.snap.cost} ⭐ will come off.`)) return;
+  data.requests.splice(j,1);
+  data.points[k] -= r.snap.cost;
+  data.rewards[k][r.reward] = (data.rewards[k][r.reward] || 0) + 1;
+  data.inbox[k].push({t:"reward", icon:r.snap.icon, name:r.snap.name});
+  save(); render(); toast(`${r.snap.icon} Reward approved!`); celebrate("big");
+}
+function rejectReward(id){
+  const j = data.requests.findIndex(r => r.id === id);
+  if(j < 0) return render();
+  const r = data.requests.splice(j,1)[0];
+  data.inbox[r.kid].push({t:"rewardNo", icon:r.snap.icon, name:r.snap.name});
+  save(); render(); toast("Request declined — points kept");
+}
+function giveNow(k, id){
+  const r = shopItem(id); if(!r || data.points[k] < r.cost) return;
+  if(!confirm(`Give ${kidName(k)} ${r.name} now? ${r.cost} ⭐ will come off.`)) return;
+  data.points[k] -= r.cost;
+  data.rewards[k][id] = (data.rewards[k][id] || 0) + 1;
+  data.inbox[k].push({t:"reward", icon:r.icon, name:r.name});
+  save(); render(); toast(`${r.icon} Reward given!`); celebrate("big");
 }
 
-home();
+/* Mission editor */
+function pMissions(){
+  if(editing?.type === "mission") return missionForm();
+  return `<button class="btn main full" onclick="editing={type:'mission',id:null};render()">＋ Add a mission</button>` +
+    data.chores.map(c => { const d = DIFF[c.diff] || DIFF.easy; return `<div class="item"><span style="font-size:30px">${c.icon}</span>
+      <div class="grow"><b>${esc(c.name)}</b><span class="dtag" style="--dc:${d.col}">${d.label}</span>
+      <span class="muted"> · +${c.xp} XP · +${c.pts} ⭐ · ${FREQ[c.freq]}</span></div>
+      <button class="btn" onclick="editing={type:'mission',id:'${c.id}'};render()">Edit</button></div>`; }).join("");
+}
+function missionForm(){
+  const c = chore(editing.id) || {icon:"⭐", name:"", desc:"", diff:"easy", xp:5, pts:5, freq:"day", kind:false};
+  return `<div class="card"><h2 style="margin-top:0">${editing.id ? "Edit mission" : "New mission"}</h2>
+    <div class="two"><div><label for="f-icon">Picture (emoji)</label><input id="f-icon" maxlength="4" value="${esc(c.icon)}"></div>
+    <div><label for="f-freq">How often</label><select id="f-freq">${Object.entries(FREQ).map(([v,l]) => `<option value="${v}" ${c.freq === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+    <label for="f-name">Mission name</label><input id="f-name" maxlength="28" value="${esc(c.name)}" placeholder="e.g. Bedroom Rescue">
+    <label for="f-desc">What to do</label><input id="f-desc" maxlength="60" value="${esc(c.desc)}" placeholder="e.g. Tidy your bedroom floor">
+    <label for="f-diff">Difficulty</label><select id="f-diff" onchange="$('f-xp').value=DIFF[this.value].xp">
+      ${Object.entries(DIFF).map(([v,d]) => `<option value="${v}" ${c.diff === v ? "selected" : ""}>${d.label} (${d.xp} XP)</option>`).join("")}</select>
+    <div class="two"><div><label for="f-xp">XP</label><input id="f-xp" type="number" inputmode="numeric" min="0" value="${c.xp}"></div>
+    <div><label for="f-pts">Reward points ⭐</label><input id="f-pts" type="number" inputmode="numeric" min="0" value="${c.pts}"></div></div>
+    <label class="check"><input id="f-kind" type="checkbox" ${c.kind ? "checked" : ""}> Counts as a kindness mission</label>
+    <button class="btn main full" onclick="saveMission()">Save mission</button>
+    ${editing.id ? `<button class="btn danger full" onclick="deleteMission('${c.id}')">Delete mission</button>` : ""}
+    <button class="btn full" onclick="editing=null;render()">Cancel</button></div>`;
+}
+function saveMission(){
+  const name = $("f-name").value.trim();
+  if(!name) return toast("Give the mission a name");
+  const vals = {icon:$("f-icon").value.trim() || "⭐", name, desc:$("f-desc").value.trim(), diff:$("f-diff").value,
+    xp:num($("f-xp").value, 5), pts:num($("f-pts").value, 5), freq:$("f-freq").value, kind:$("f-kind").checked};
+  if(editing.id) Object.assign(chore(editing.id), vals); else data.chores.push({id:uid(), ...vals});
+  editing = null; save(); render(); toast("Mission saved ✅");
+}
+function deleteMission(id){
+  if(!confirm("Delete this mission? Anything already waiting for approval will still count.")) return;
+  data.chores = data.chores.filter(c => c.id !== id);
+  data.challenges = data.challenges.filter(ch => ch.chore !== id);
+  editing = null; save(); render(); toast("Mission deleted");
+}
+
+/* Reward editor */
+function pShop(){
+  if(editing?.type === "reward") return rewardForm();
+  return `<button class="btn main full" onclick="editing={type:'reward',id:null};render()">＋ Add a reward</button>` +
+    data.shop.map(r => `<div class="item"><span style="font-size:30px">${r.icon}</span><div class="grow"><b>${esc(r.name)}</b>
+      <span class="muted">${r.cost} ⭐ · ${esc(r.desc)}</span></div>
+      <button class="btn" onclick="editing={type:'reward',id:'${r.id}'};render()">Edit</button></div>`).join("") +
+    `<p class="muted">500 ⭐ = £1 is the cash rate. Kids ask for rewards in their Shop; you approve them on the Approvals tab.</p>`;
+}
+function rewardForm(){
+  const r = shopItem(editing.id) || {icon:"🎁", name:"", desc:"", cost:500};
+  return `<div class="card"><h2 style="margin-top:0">${editing.id ? "Edit reward" : "New reward"}</h2>
+    <div class="two"><div><label for="r-icon">Picture (emoji)</label><input id="r-icon" maxlength="4" value="${esc(r.icon)}"></div>
+    <div><label for="r-cost">Cost in ⭐</label><input id="r-cost" type="number" inputmode="numeric" min="1" value="${r.cost}"></div></div>
+    <label for="r-name">Reward name</label><input id="r-name" maxlength="28" value="${esc(r.name)}" placeholder="e.g. Extra screen time">
+    <label for="r-desc">Short description</label><input id="r-desc" maxlength="60" value="${esc(r.desc)}" placeholder="e.g. 30 minutes extra">
+    <button class="btn main full" onclick="saveReward()">Save reward</button>
+    ${editing.id ? `<button class="btn danger full" onclick="deleteReward('${r.id}')">Delete reward</button>` : ""}
+    <button class="btn full" onclick="editing=null;render()">Cancel</button></div>`;
+}
+function saveReward(){
+  const name = $("r-name").value.trim();
+  if(!name) return toast("Give the reward a name");
+  const vals = {icon:$("r-icon").value.trim() || "🎁", name, desc:$("r-desc").value.trim(), cost:Math.max(1, num($("r-cost").value, 500))};
+  if(editing.id) Object.assign(shopItem(editing.id), vals); else data.shop.push({id:uid(), ...vals});
+  editing = null; save(); render(); toast("Reward saved ✅");
+}
+function deleteReward(id){
+  if(!confirm("Delete this reward? Requests already sent will still show for you to decide.")) return;
+  data.shop = data.shop.filter(r => r.id !== id);
+  editing = null; save(); render(); toast("Reward deleted");
+}
+
+/* Challenge editor */
+function pChallenges(){
+  if(editing?.type === "challenge") return challengeForm();
+  return `<p class="muted">Kids get 3 daily quests, a bonus quest and a weekly challenge automatically. Add your own special challenges here — they reset every Monday.</p>
+    <button class="btn main full" onclick="editing={type:'challenge',id:null};render()">＋ Add a special challenge</button>` +
+    (data.challenges.length ? data.challenges.map(ch => `<div class="item"><span style="font-size:30px">${ch.icon}</span><div class="grow"><b>${esc(ch.name)}</b>
+      <span class="muted">${ch.target} × ${ch.chore === "any" ? "any mission" : esc(chore(ch.chore)?.name || "?")} · +${ch.xp} XP · +${ch.pts} ⭐</span></div>
+      <button class="btn danger" onclick="deleteChallenge('${ch.id}')">Delete</button></div>`).join("")
+      : `<div class="card empty">No special challenges yet.</div>`);
+}
+function challengeForm(){
+  return `<div class="card"><h2 style="margin-top:0">New special challenge</h2>
+    <div class="two"><div><label for="c-icon">Picture (emoji)</label><input id="c-icon" maxlength="4" value="🎯"></div>
+    <div><label for="c-target">How many</label><input id="c-target" type="number" inputmode="numeric" min="1" value="3"></div></div>
+    <label for="c-name">Challenge name</label><input id="c-name" maxlength="28" placeholder="e.g. Dish Master">
+    <label for="c-chore">Which missions count</label><select id="c-chore"><option value="any">Any mission</option>
+      ${data.chores.map(c => `<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join("")}</select>
+    <div class="two"><div><label for="c-xp">Bonus XP</label><input id="c-xp" type="number" inputmode="numeric" min="0" value="40"></div>
+    <div><label for="c-pts">Bonus ⭐</label><input id="c-pts" type="number" inputmode="numeric" min="0" value="25"></div></div>
+    <button class="btn main full" onclick="saveChallenge()">Save challenge</button>
+    <button class="btn full" onclick="editing=null;render()">Cancel</button></div>`;
+}
+function saveChallenge(){
+  const name = $("c-name").value.trim();
+  if(!name) return toast("Give the challenge a name");
+  data.challenges.push({id:uid(), icon:$("c-icon").value.trim() || "🎯", name, target:Math.max(1, num($("c-target").value, 3)),
+    chore:$("c-chore").value, xp:num($("c-xp").value, 40), pts:num($("c-pts").value, 25)});
+  editing = null; save(); render(); toast("Challenge added 🎯");
+}
+function deleteChallenge(id){
+  if(!confirm("Delete this challenge?")) return;
+  data.challenges = data.challenges.filter(c => c.id !== id); save(); render();
+}
+
+/* Settings */
+function pSettings(){
+  return `<div class="card"><h2 style="margin-top:0">Children's names</h2>
+    <div class="two"><input id="s-k0" maxlength="16" value="${esc(data.kids[0])}" aria-label="First child's name"><input id="s-k1" maxlength="16" value="${esc(data.kids[1])}" aria-label="Second child's name"></div>
+    <button class="btn main full" onclick="saveNames()">Save names</button></div>
+    <div class="card"><h2 style="margin-top:0">Parent PIN</h2><button class="btn full" onclick="pinMode='change';pinBuf='';go({s:'pin',tab:'settings'})">Change PIN</button></div>
+    <div class="card"><h2 style="margin-top:0">Backup</h2>
+    <p class="muted">Everything is saved on this phone only. Download a backup now and then, so nothing is lost if Safari clears its data.</p>
+    <button class="btn full" onclick="backup()">⬇️ Download backup</button>
+    <label class="btn full" style="text-align:center;color:#fff;font-size:15px">⬆️ Restore from backup<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label></div>`;
+}
+function saveNames(){
+  const a = $("s-k0").value.trim(), b = $("s-k1").value.trim();
+  if(!a || !b) return toast("Both names are needed");
+  data.kids = [a, b]; save(); render(); toast("Names saved");
+}
+function backup(){
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `chore-quest-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function restore(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if(!d || !Array.isArray(d.points)) throw new Error("not a backup");
+      if(!confirm("Replace everything on this phone with this backup?")) return;
+      data = migrate(d); save(); parentOpen = false; go({s:"home"}); toast("Backup restored ✅");
+    } catch(e) { alert("Sorry, that file isn't a Chore Quest backup."); }
+  };
+  rd.readAsText(f);
+}
+
+/* Re-draw when coming back to the app (e.g. the next morning) */
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden && !editing && view.s !== "pin" && !$("modal").innerHTML) render();
+});
+render();
 </script>
 </body>
 </html>
