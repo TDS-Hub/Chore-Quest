@@ -19,9 +19,12 @@ h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;t
 .bar{height:8px;background:#222;border-radius:4px;overflow:hidden;margin:6px 0 4px}
 .fill{height:100%;background:linear-gradient(90deg,#39ff14,#00e5ff)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{background:#151530;border:2px solid;border-radius:14px;padding:8px 4px;color:#fff;font-size:13px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.tile .icon{font-size:30px}
+.tile{background:#151530;border:2px solid;border-radius:14px;padding:8px 4px;color:#fff;font-size:13px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tile .icon{font-size:32px}
 .tile b{font-size:13px;color:#ffe600}
+.tile small{font-size:11px;color:#aaa}
+.tile.used{opacity:.4;box-shadow:none;border-color:#444}
+.tile.used b{color:#39ff14}
 .big{display:block;width:100%;font-size:28px;font-weight:700;border:3px solid;border-radius:20px;padding:26px;margin:14px 0;background:#151530;color:#fff}
 .c0{border-color:#00e5ff;box-shadow:0 0 12px #00e5ff}
 .c1{border-color:#ff2bd6;box-shadow:0 0 12px #ff2bd6}
@@ -40,17 +43,42 @@ h1{color:#39ff14;text-shadow:0 0 10px #39ff14;margin:8px 0 12px;font-size:28px;t
 <div id="toast" class="toast"></div>
 <script>
 const KIDS = ["Kai", "Lexi"];
+// id, picture, name, points, how often ("day" or "week")
 const CHORES = [
-  ["🧽","Wash dishes",20],["🍽️","Dry dishes",20],["🧹","Hoover",20],
-  ["📚","Homework",15],["🧺","Wash clothes",10],["👕","Hang clothes",10],
-  ["💬","Kind words",10],["🤝","Help out",10],["🛏️","Make bed",5],
-  ["👚","Tidy my clothes",5],["🧦","Tidy others' clothes",5]
+  ["dishes","🧽","Wash dishes",20,"day"],
+  ["dry","🍽️","Dry dishes",20,"day"],
+  ["hoover","🧹","Hoover",20,"week"],
+  ["wash","🧺","Wash clothes",10,"week"],
+  ["hang","👕","Hang clothes",10,"week"],
+  ["kind","💖","Kindness",10,"day"],
+  ["bed","🛏️","Make bed",5,"day"],
+  ["mine","👚","Tidy my clothes",5,"day"],
+  ["others","🧦","Tidy others' clothes",5,"day"]
 ];
 const GOALS = [["💷","£1",500],["🍕","Takeaway",1500],["🎬","Cinema",3000]];
-let data = {points:[0,0],pending:[]};
+
+let data = {points:[0,0], pending:[], done:[]};
 try { data = JSON.parse(localStorage.getItem("choreQuest")) || data; } catch(e) {}
+data.done = (data.done || []).filter(x => x.time > Date.now() - 8*864e5);
+data.pending = (data.pending || []).filter(x => typeof x.chore === "string");
 function save(){ try { localStorage.setItem("choreQuest", JSON.stringify(data)); } catch(e) {} }
 const app = document.getElementById("app");
+const chore = id => CHORES.find(c => c[0] === id);
+
+// Start of today, or start of this week (Monday)
+function since(limit){
+  const d = new Date(); d.setHours(0,0,0,0);
+  if(limit === "week") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
+// "waiting", "done" or "" for this child and chore
+function status(k, c){
+  const s = since(c[4]);
+  const match = x => x.kid === k && x.chore === c[0] && x.time >= s;
+  if(data.pending.some(match)) return "waiting";
+  if(data.done.some(match)) return "done";
+  return "";
+}
 
 function toast(msg){
   const t = document.getElementById("toast");
@@ -75,17 +103,22 @@ function home(){
 }
 
 function kid(k){
-  const waiting = data.pending.filter(x=>x.kid===k).length;
   app.innerHTML = `<div class="top"><button class="back" onclick="home()">‹</button>
     <div class="name">${KIDS[k]}</div><div class="pts">⭐ ${data.points[k]}</div></div>` +
     goals(data.points[k]) +
-    `<div class="grid">` + CHORES.map((c,i)=>`<button class="tile c${k}" onclick="logChore(${k},${i})">
-      <span class="icon">${c[0]}</span>${c[1]}<b>+${c[2]}</b></button>`).join("") + `</div>` +
-    `<div class="wait">${waiting} waiting for approval</div>`;
+    `<div class="grid">` + CHORES.map(c=>{
+      const st = status(k, c);
+      const when = c[4] === "week" ? "this week" : "today";
+      const label = st === "waiting" ? "⏳ Waiting" : st === "done" ? "✓ Done " + when : "+" + c[3];
+      const note = c[4] === "week" ? "<small>once a week</small>" : "";
+      return `<button class="tile c${k}${st ? " used" : ""}" ${st ? "disabled" : ""} onclick="logChore(${k},'${c[0]}')">
+        <span class="icon">${c[1]}</span>${c[2]}<b>${label}</b>${st ? "" : note}</button>`;
+    }).join("") + `</div>`;
 }
 
-function logChore(k,i){
-  data.pending.push({kid:k, chore:i, time:Date.now()});
+function logChore(k, id){
+  if(status(k, chore(id))) return;
+  data.pending.push({kid:k, chore:id, time:Date.now()});
   save();
   toast("Sent for approval! ✅");
   kid(k);
@@ -96,17 +129,17 @@ function showParent(){
   h += KIDS.map((n,k)=>`<div class="item"><span>${n}</span><b>⭐ ${data.points[k]}</b></div>`).join("");
   h += data.pending.length ? `<div class="wait">Waiting for approval</div>` : `<div class="wait">Nothing waiting 🎉</div>`;
   data.pending.forEach((x,j)=>{
-    const c = CHORES[x.chore];
-    h += `<div class="item"><span>${KIDS[x.kid]}: ${c[0]} ${c[1]} (+${c[2]})</span>
+    const c = chore(x.chore);
+    h += `<div class="item"><span>${KIDS[x.kid]}: ${c[1]} ${c[2]} (+${c[3]})</span>
       <button class="yes" onclick="decide(${j},true)">✓</button>
       <button class="no" onclick="decide(${j},false)">✗</button></div>`;
   });
   app.innerHTML = h;
 }
 
-function decide(j,yes){
+function decide(j, yes){
   const x = data.pending.splice(j,1)[0];
-  if(yes) data.points[x.kid] += CHORES[x.chore][2];
+  if(yes){ data.points[x.kid] += chore(x.chore)[3]; data.done.push(x); }
   save();
   showParent();
 }
